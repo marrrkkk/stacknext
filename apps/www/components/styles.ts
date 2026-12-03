@@ -14,8 +14,6 @@ const sectionMarks =
 
 export const sectionShellClass = `${sectionLayout} ${sectionMarks}`
 export const sectionClass = `${sectionShellClass} py-[clamp(88px,10vw,136px)] max-720:py-[76px]`
-export const sectionCompactClass = `${sectionShellClass} py-[26px] max-720:py-[76px]`
-
 export const skipLinkClass =
   'fixed top-[10px] left-[10px] z-[200] rounded-[9px] bg-[#f3f3f3] px-[14px] py-[10px] text-[13px] font-semibold text-[#111] -translate-y-[160%] transition-transform duration-[180ms] ease-soft focus-visible:translate-y-0'
 

@@ -155,7 +155,7 @@ export function SectionHead({
   id,
   className,
 }: {
-  label: string
+  label?: string
   title: ReactNode
   lede?: ReactNode
   id?: string
@@ -163,29 +163,22 @@ export function SectionHead({
 }): React.ReactElement {
   return (
     <header
-      className={[
-        'grid grid-cols-[minmax(150px,0.34fr)_minmax(0,1fr)] items-start gap-[clamp(24px,4vw,72px)] mb-[clamp(48px,6vw,80px)] max-940:grid-cols-1 max-940:gap-[18px]',
-        className,
-      ]
+      className={['mb-[clamp(48px,6vw,80px)] max-w-[880px]', className]
         .filter(Boolean)
         .join(' ')}
     >
-      <div className="pt-[13px] max-940:pt-0">
-        <Eyebrow>{label}</Eyebrow>
-      </div>
-      <div className="max-w-[940px]">
-        <h2
-          className="text-balance text-[clamp(2rem,3.2vw,3.1rem)] font-medium leading-[1.06] tracking-[-0.035em] text-ink max-560:text-[clamp(1.85rem,8.2vw,2.4rem)]"
-          id={id}
-        >
-          {title}
-        </h2>
-        {lede && (
-          <p className="mt-[22px] max-w-[62ch] text-pretty text-[clamp(0.95rem,1.1vw,1.02rem)] leading-[1.62] text-ink-2 max-940:mt-[18px] max-560:text-[14px]">
-            {lede}
-          </p>
-        )}
-      </div>
+      {label && <p className="mb-4 text-[14px] font-medium text-ink-3">{label}</p>}
+      <h2
+        className="text-balance text-[clamp(2rem,3.6vw,3.25rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-ink max-560:text-[clamp(1.85rem,8.4vw,2.4rem)]"
+        id={id}
+      >
+        {title}
+      </h2>
+      {lede && (
+        <p className="mt-5 max-w-[62ch] text-pretty text-[clamp(1rem,1.15vw,1.0625rem)] leading-[1.6] text-ink-2 max-940:mt-4">
+          {lede}
+        </p>
+      )}
     </header>
   )
 }

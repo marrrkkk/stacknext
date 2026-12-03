@@ -15,7 +15,7 @@ export interface OgCard {
 export const OG_CARDS = {
   home: {
     label: 'OVERVIEW',
-    title: 'Debug Next.js requests on your machine.',
+    title: 'Debug slow Next.js requests on your machine.',
     description: SITE_DESCRIPTION,
   },
   privacy: {
