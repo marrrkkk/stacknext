@@ -2,10 +2,10 @@ import type { Metadata } from 'next'
 
 export const SITE_NAME = 'StackNext'
 
-export const HOME_TITLE = 'StackNext: local debugging for Next.js'
+export const HOME_TITLE = 'StackNext: local request debugging for Next.js'
 
 export const SITE_DESCRIPTION =
-  'Open-source Next.js debugging: trace requests, watch what a coding agent reads, and verify its conclusion against local spans, queries, errors and diagnostics.'
+  'Open-source debugging for Next.js App Router apps. Trace requests, Drizzle and Prisma queries and server errors on your machine. No account and no cloud service.'
 
 /**
  * Optional deployed origin. Without it, canonical URLs, sitemap entries and
