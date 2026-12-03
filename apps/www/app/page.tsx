@@ -14,7 +14,7 @@ import {
   Compatibility,
   Cta,
   Faq,
-  Masthead,
+  Limits,
   Privacy,
   Product,
   Setup,
@@ -39,11 +39,9 @@ export default function Page(): React.ReactElement {
           <Hero />
           <Compatibility />
           <Product />
-          <Masthead />
           <Access />
           <section className={sectionClass} id="tour" aria-labelledby="tour-title">
             <SectionHead
-              label="04 / Dashboard"
               id="tour-title"
               title={
                 <>
@@ -58,6 +56,7 @@ export default function Page(): React.ReactElement {
           </section>
           <Setup />
           <Privacy />
+          <Limits />
           <Faq />
           <Cta />
         </div>

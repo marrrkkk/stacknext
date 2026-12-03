@@ -154,7 +154,7 @@ export function SetupPrompt(): React.ReactElement {
   return (
     <div
       ref={containerRef}
-      className="relative z-30 mx-auto mt-5 w-fit max-w-full animate-[rise_820ms_var(--ease-soft)_both_310ms]"
+      className="relative z-30 w-fit max-w-full animate-[rise_820ms_var(--ease-soft)_both_310ms]"
     >
       <div className="flex h-[42px] items-center rounded-[12px] border border-white bg-[#f3f3f3] text-[#171717] shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_10px_30px_rgba(0,0,0,0.18)]">
         <button
