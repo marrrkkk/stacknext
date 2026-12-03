@@ -24,7 +24,8 @@ export const LINKS = {
 } as const
 
 export const NAV = [
-  { label: 'Product', href: '/#product' },
+  { label: 'How it works', href: '/#product' },
+  { label: 'Dashboard', href: '/#tour' },
   { label: 'Docs', href: LINKS.docs },
   { label: 'GitHub', href: LINKS.github },
 ] as const
@@ -55,7 +56,7 @@ export const ACCESS_PATHS = [
     number: '01',
     title: 'Dashboard',
     description:
-      'The full sample: requests, traces, queries, errors, diagnostics, snapshots and saved runs — plus the agent sessions that read them and the cases that record conclusions.',
+      'Requests, traces, queries, errors, diagnostics, snapshots and saved runs, plus the agent sessions and cases recorded against them.',
     command: 'stacknext dev',
     href: '#tour',
     linkLabel: 'See the dashboard',
@@ -65,7 +66,7 @@ export const ACCESS_PATHS = [
     number: '02',
     title: 'CLI',
     description:
-      'Coverage, diagnostics, exports, snapshots, captures, append-only cases and deterministic verify from a terminal.',
+      'Coverage, diagnostics, exports, snapshots and captures from a terminal, with append-only cases and deterministic verify.',
     command: 'stacknext diagnose',
     href: LINKS.cli,
     linkLabel: 'CLI reference',
@@ -75,7 +76,7 @@ export const ACCESS_PATHS = [
     number: '03',
     title: 'MCP',
     description:
-      'A read-only server for coding agents: 23 tools, 5 prompts, untrusted-data labelling, a one-call investigation brief and GET requests over loopback.',
+      'A read-only server for coding agents: 23 tools, 5 prompts and a one-call investigation brief. Captured text is labelled untrusted and sessions are audited.',
     command: 'stacknext mcp',
     href: LINKS.mcp,
     linkLabel: 'MCP reference',
