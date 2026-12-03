@@ -24,7 +24,7 @@ export function SiteFooter(): React.ReactElement {
           >
             {FOOTER_GROUPS.map((group) => (
               <div key={group.label}>
-                <p className="mb-[14px] font-mono text-[11px] tracking-[0.14em] uppercase text-ink-3">
+                <p className="mb-[14px] text-[13px] font-medium text-ink-2">
                   {group.label}
                 </p>
                 <ul className="grid gap-[9px]">
@@ -63,7 +63,7 @@ export function SiteFooter(): React.ReactElement {
           />
         </div>
 
-        <div className="-mt-[14px] flex items-center justify-between gap-6 border-t border-line py-[22px] pb-[26px] font-mono text-[11px] tracking-[0.08em] uppercase text-ink-3 max-720:mt-0 max-720:flex-col max-720:items-start max-720:gap-[14px] max-720:pb-[30px]">
+        <div className="-mt-[14px] flex items-center justify-between gap-6 border-t border-line py-[22px] pb-[26px] text-[13px] text-ink-3 max-720:mt-0 max-720:flex-col max-720:items-start max-720:gap-[14px] max-720:pb-[30px]">
           <p>MIT licensed · Contributions welcome</p>
           <div className="flex gap-5 [&_a]:transition-colors [&_a]:duration-[160ms] [&_a:hover]:text-ink">
             {[
