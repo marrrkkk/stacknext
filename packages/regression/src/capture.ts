@@ -24,7 +24,7 @@ import type {
 } from './schema.js'
 import { spanIdentity, traceIdentity } from './identity.js'
 
-export interface CorrelationVerification {
+interface CorrelationVerification {
   verified: boolean
   reason?: string
 }
@@ -152,7 +152,7 @@ export function capturedTraceFromDetail(
   }
 }
 
-export function capturedFinding(finding: DiagnosticFinding): CapturedFinding {
+function capturedFinding(finding: DiagnosticFinding): CapturedFinding {
   return {
     key: fingerprint([finding.ruleId, finding.fingerprint]),
     ruleId: finding.ruleId,
@@ -162,7 +162,7 @@ export function capturedFinding(finding: DiagnosticFinding): CapturedFinding {
   }
 }
 
-export function dedupeCapturedFindings(
+function dedupeCapturedFindings(
   findings: CapturedFinding[],
 ): CapturedFinding[] {
   const unique = new Map<string, CapturedFinding>()
@@ -172,11 +172,7 @@ export function dedupeCapturedFindings(
   return [...unique.values()].sort((a, b) => compareStrings(a.key, b.key))
 }
 
-export function capturedFindings(findings: DiagnosticFinding[]): CapturedFinding[] {
-  return dedupeCapturedFindings(findings.map(capturedFinding))
-}
-
-export interface SampleEvidenceInput {
+interface SampleEvidenceInput {
   submission: SampleSubmission
   lookupTrace: (traceId: string) => TraceDetail | null
   findingsForTrace: (traceId: string) => DiagnosticFinding[]

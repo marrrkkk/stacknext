@@ -30,10 +30,10 @@ import {
   runSummary,
 } from './stats.js'
 
-export const REGRESSION_DIR_NAME = '.stacknext'
-export const RUNS_DIR_NAME = 'runs'
-export const BASELINES_DIR_NAME = 'baselines'
-export const COMPARISONS_DIR_NAME = 'comparisons'
+const REGRESSION_DIR_NAME = '.stacknext'
+const RUNS_DIR_NAME = 'runs'
+const BASELINES_DIR_NAME = 'baselines'
+const COMPARISONS_DIR_NAME = 'comparisons'
 const MAX_RECORD_BYTES = 16 * 1024 * 1024
 
 export class RegressionStorageError extends Error {
@@ -50,15 +50,15 @@ export function regressionDir(projectDir: string): string {
   return path.join(projectDir, REGRESSION_DIR_NAME)
 }
 
-export function runsDir(projectDir: string): string {
+function runsDir(projectDir: string): string {
   return path.join(regressionDir(projectDir), RUNS_DIR_NAME)
 }
 
-export function baselinesDir(projectDir: string): string {
+function baselinesDir(projectDir: string): string {
   return path.join(regressionDir(projectDir), BASELINES_DIR_NAME)
 }
 
-export function comparisonsDir(projectDir: string): string {
+function comparisonsDir(projectDir: string): string {
   return path.join(regressionDir(projectDir), COMPARISONS_DIR_NAME)
 }
 
@@ -70,7 +70,7 @@ export function baselinePath(projectDir: string, id: string): string {
   return path.join(baselinesDir(projectDir), `${id}.json`)
 }
 
-export function comparisonPath(projectDir: string, id: string): string {
+function comparisonPath(projectDir: string, id: string): string {
   return path.join(comparisonsDir(projectDir), `${id}.json`)
 }
 
@@ -203,7 +203,7 @@ function idsFrom(names: string[], prefix: 'run' | 'base' | 'cmp'): string[] {
     .sort()
 }
 
-export interface ListOptions {
+interface ListOptions {
   limit?: number
   offset?: number
 }
