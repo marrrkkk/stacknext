@@ -1,0 +1,5 @@
+/* Dashboard preview mock styles. Home page only: content pages do not
+   load these modules. Import order is the cascade order. */
+@import "./styles/preview-shell.css";
+@import "./styles/preview-pages.css";
+@import "./styles/preview-widgets.css";

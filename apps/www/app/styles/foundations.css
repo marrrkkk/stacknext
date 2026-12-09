@@ -1,0 +1,30 @@
+/* foundations.css: Landing theme tokens (light + dark). Fonts are loaded by
+   next/font/local in app/layout.tsx. */
+:root {
+  --landing-paper: #ffffff;
+  --landing-outer: #fafafa;
+  --landing-ink: #232323;
+  --landing-muted: #666666;
+  --landing-faint: #737373;
+  --landing-line: #e5e5e5;
+  --landing-line-soft: #ededed;
+  --landing-line-2: #dedede;
+  --landing-secondary: #f3f3f3;
+  --landing-secondary-ink: #484848;
+  --landing-accent-rgb: 35, 35, 35;
+  --landing-accent: rgb(var(--landing-accent-rgb));
+}
+
+html[data-theme='dark'] {
+  --landing-paper: #111111;
+  --landing-outer: #0a0a0a;
+  --landing-ink: #f4f4f4;
+  --landing-muted: #a3a3a3;
+  --landing-faint: #8f8f8f;
+  --landing-line: #202020;
+  --landing-line-soft: #1b1b1b;
+  --landing-line-2: #2b2b2b;
+  --landing-secondary: #1c1c1c;
+  --landing-secondary-ink: #d4d4d4;
+  --landing-accent-rgb: 244, 244, 244;
+}
