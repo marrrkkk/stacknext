@@ -1,90 +1,90 @@
-import { FOOTER_GROUPS, LINKS } from '@/content/site'
-import { BrandSymbol } from './icons'
+import { LINKS } from '@/content/site'
+import { BackToTop } from './back-to-top'
+import { ArrowUpRight } from './icons'
+
+const COLUMNS = [
+  {
+    label: 'Explore',
+    links: [
+      { label: 'Dashboard', href: LINKS.dashboard, external: true },
+      { label: 'Local setup', href: LINKS.installation, external: true },
+      { label: 'FAQ', href: '/#faq', external: false },
+    ],
+  },
+  {
+    label: 'Build',
+    links: [
+      { label: 'Quickstart', href: LINKS.quickstart, external: true },
+      { label: 'CLI reference', href: LINKS.cli, external: true },
+      { label: 'GitHub', href: LINKS.github, external: true },
+    ],
+  },
+  {
+    label: 'Legal',
+    links: [
+      { label: 'Privacy', href: LINKS.privacy, external: false },
+      { label: 'License', href: LINKS.license, external: false },
+      { label: 'Limitations', href: LINKS.limitations, external: false },
+    ],
+  },
+] as const
+
+const FOOTER_LINK =
+  'inline-flex min-h-9 items-center gap-[5px] text-[13px] transition-colors duration-150 hover:text-[var(--landing-accent)] hover:underline hover:underline-offset-4 max-[760px]:min-h-11 motion-reduce:transition-none'
 
 export function SiteFooter(): React.ReactElement {
   return (
-    <footer className="border-t border-line bg-[#020202]">
-      <div className="mx-auto w-frame border-x border-line px-pad pt-[clamp(56px,7vw,84px)] max-720:w-[calc(100%_-_24px)] max-720:pt-12">
-        <div className="flex justify-between gap-[clamp(36px,6vw,100px)] max-940:flex-col">
-          <div className="flex max-w-[320px] items-start gap-3">
-            <span className="grid size-[42px] flex-none place-items-center rounded-[11px] border border-line bg-[#0c0c0c] text-[#d8d8d8]">
-              <BrandSymbol size={26} />
-            </span>
-            <div>
-              <p className="text-[14px] font-semibold tracking-[-0.01em]">StackNext</p>
-              <p className="mt-[6px] text-[13px] leading-[1.55] text-ink-3">
-                Local debugging for Next.js App Router apps.
-              </p>
-            </div>
-          </div>
-
-          <nav
-            className="grid grid-cols-[repeat(3,minmax(110px,150px))] gap-[clamp(28px,5vw,64px)] max-940:w-full max-940:grid-cols-3 max-720:grid-cols-2 max-720:gap-x-5 max-720:gap-y-7 max-560:grid-cols-1"
-            aria-label="Footer"
-          >
-            {FOOTER_GROUPS.map((group) => (
-              <div key={group.label}>
-                <p className="mb-[14px] font-mono text-[11px] tracking-[0.14em] uppercase text-ink-3">
-                  {group.label}
-                </p>
-                <ul className="grid gap-[9px]">
-                  {group.links.map((link) => {
-                    const external = link.href.startsWith('http')
-                    return (
-                      <li key={link.label}>
-                        <a
-                          className="text-[13px] text-ink-2 transition-colors duration-[160ms] ease-soft hover:text-ink"
-                          href={link.href}
-                          target={external ? '_blank' : undefined}
-                          rel={external ? 'noreferrer' : undefined}
-                        >
-                          {link.label}
-                        </a>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </div>
-            ))}
-          </nav>
+    <footer className="block bg-[var(--landing-paper)] px-11 pt-12 pb-7 text-[12px] text-[var(--landing-ink)] [container-type:inline-size] [box-shadow:inset_0_1px_0_#ffffff,0_-1px_3px_rgba(23,33,58,0.01),0_-10px_32px_rgba(23,33,58,0.01)] dark:[box-shadow:inset_0_1px_0_var(--landing-line),0_-1px_3px_rgba(0,0,0,0.01),0_-10px_32px_rgba(0,0,0,0.01)] max-[760px]:px-5 max-[760px]:pt-8 max-[760px]:pb-5">
+      <div className="flex items-start justify-between gap-10 max-[760px]:flex-col max-[760px]:gap-6">
+        <div>
+          <p className="m-0 mb-3 text-2xl leading-[1.3] font-medium tracking-[-0.6px] max-[760px]:text-[22px]">
+            For local Next.js debugging.
+          </p>
+          <p className="m-0 text-sm leading-[1.6] text-[var(--landing-muted)] dark:text-[var(--landing-faint)]">
+            Traces, queries, and errors stay on your machine.
+          </p>
         </div>
-
-        <div
-          className="pointer-events-none mt-[clamp(48px,7vw,84px)] overflow-hidden [mask-image:linear-gradient(180deg,#000_40%,rgba(0,0,0,0.25)_100%)] [-webkit-mask-image:linear-gradient(180deg,#000_40%,rgba(0,0,0,0.25)_100%)] max-720:mt-11"
-          aria-hidden="true"
-        >
-          <img
-            className="block h-auto w-full opacity-10 grayscale"
-            src="/brand/stacknext-wordmark-white.svg"
-            alt=""
-            width={1406}
-            height={256}
-            loading="lazy"
-          />
-        </div>
-
-        <div className="-mt-[14px] flex items-center justify-between gap-6 border-t border-line py-[22px] pb-[26px] font-mono text-[11px] tracking-[0.08em] uppercase text-ink-3 max-720:mt-0 max-720:flex-col max-720:items-start max-720:gap-[14px] max-720:pb-[30px]">
-          <p>MIT licensed · Contributions welcome</p>
-          <div className="flex gap-5 [&_a]:transition-colors [&_a]:duration-[160ms] [&_a:hover]:text-ink">
-            {[
-              { label: 'Privacy', href: LINKS.privacy },
-              { label: 'License', href: LINKS.license },
-              { label: 'GitHub', href: LINKS.github },
-            ].map((link) => {
-              const external = link.href.startsWith('http')
-              return (
+        <nav aria-label="Footer navigation" className="flex gap-16 max-[760px]:w-full max-[760px]:gap-6">
+          {COLUMNS.map((column) => (
+            <div key={column.label} className="flex flex-col items-start max-[760px]:flex-1">
+              <span className="mb-2 text-xs text-[var(--landing-faint)]">{column.label}</span>
+              {column.links.map((link) => (
                 <a
-                  key={link.label}
+                  className={FOOTER_LINK}
                   href={link.href}
-                  target={external ? '_blank' : undefined}
-                  rel={external ? 'noreferrer' : undefined}
+                  key={link.label}
+                  target={link.external ? '_blank' : undefined}
+                  rel={link.external ? 'noreferrer' : undefined}
                 >
                   {link.label}
+                  {link.external && <ArrowUpRight width={12} height={12} aria-hidden />}
                 </a>
-              )
-            })}
-          </div>
+              ))}
+            </div>
+          ))}
+        </nav>
+      </div>
+
+      <div
+        className="relative py-24 pb-9 text-center text-[clamp(40px,16cqw,148px)] leading-[1.15] font-bold tracking-[-0.055em] whitespace-nowrap text-[var(--landing-ink)] select-none font-mono [text-shadow:0_1px_1px_rgba(23,33,58,0.04),0_4px_10px_rgba(23,33,58,0.016)] dark:[text-shadow:none] max-[760px]:py-[68px] max-[760px]:pb-7 [&_[data-letter]]:inline-block"
+        role="img"
+        aria-label="StackNext"
+      >
+        <span aria-hidden="true">
+          {Array.from('StackNext').map((letter, index) => (
+            <span data-letter key={index}>
+              {letter}
+            </span>
+          ))}
+        </span>
+      </div>
+
+      <div className="flex items-center justify-between gap-6 border-t border-[#23232314] pt-6 text-xs leading-[1.5] font-normal text-[var(--landing-faint)] max-[760px]:flex-wrap max-[760px]:gap-3">
+        <div className="flex flex-col gap-0.5 max-[760px]:w-full">
+          <span>MIT licensed · Contributions welcome</span>
+          <span>© {new Date().getFullYear()} StackNext contributors</span>
         </div>
+        <BackToTop />
       </div>
     </footer>
   )

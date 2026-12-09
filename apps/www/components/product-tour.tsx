@@ -53,7 +53,7 @@ export function ProductTour(): React.ReactElement {
               }
             }}
           >
-            <span className="font-mono text-[11px] text-current opacity-[0.52]" aria-hidden="true">
+            <span className="font-mono text-[12.5px] text-current opacity-[0.52]" aria-hidden="true">
               {String(index + 1).padStart(2, '0')}
             </span>
             <span>{item.label}</span>
@@ -86,7 +86,7 @@ export function ProductTour(): React.ReactElement {
           </div>
 
           <div className="sticky top-[calc(var(--header-h)+30px)] pt-[6px] max-940:static max-940:max-w-[620px]">
-            <span className="block font-mono text-[11px] tracking-[0.14em] uppercase text-ink-3">
+            <span className="block font-mono text-[12.5px] tracking-[0.14em] uppercase text-ink-3">
               {String(TOUR.indexOf(item) + 1).padStart(2, '0')} / {item.label}
             </span>
             <h3 className="mt-4 text-balance text-[clamp(1.45rem,2vw,1.8rem)] font-medium leading-[1.12] tracking-[-0.03em] max-720:text-2xl">
@@ -110,7 +110,7 @@ export function ProductTour(): React.ReactElement {
             <TextLink href={item.href} external className="mt-6">
               Read the {item.label} docs
             </TextLink>
-            <p className="mt-5 font-mono text-[11px] tracking-[0.1em] uppercase text-[#585858]">
+            <p className="mt-5 font-mono text-[12.5px] tracking-[0.1em] uppercase text-[#585858]">
               Windows Chrome · dark · 1600 × 1000
             </p>
           </div>

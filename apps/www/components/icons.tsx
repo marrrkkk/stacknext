@@ -46,7 +46,7 @@ export function ArrowDown(props: IconProps): React.ReactElement {
 export function ChevronDownIcon(props: IconProps): React.ReactElement {
   return (
     <svg {...iconProps(props)}>
-      <path d="m6 9 6 6 6-6" />
+      <path d="m5 9 7 7 7-7" />
     </svg>
   )
 }
@@ -72,7 +72,7 @@ export function CopyIcon(props: IconProps): React.ReactElement {
   return (
     <svg {...iconProps(props)}>
       <rect x="9" y="9" width="11" height="11" rx="2" />
-      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
     </svg>
   )
 }
@@ -80,7 +80,7 @@ export function CopyIcon(props: IconProps): React.ReactElement {
 export function CheckIcon(props: IconProps): React.ReactElement {
   return (
     <svg {...iconProps(props)}>
-      <path d="m5 12 4 4L19 6" />
+      <path d="m5 12 5 5L20 7" />
     </svg>
   )
 }
@@ -153,7 +153,7 @@ export function DashboardIcon(props: IconProps): React.ReactElement {
 export function TerminalIcon(props: IconProps): React.ReactElement {
   return (
     <svg {...iconProps(props)}>
-      <rect x="3" y="4" width="18" height="16" rx="2.5" />
+      <rect x="3" y="4" width="18" height="16" rx="2" />
       <path d="m7 9 3 3-3 3M13 15h4" />
     </svg>
   )
@@ -166,6 +166,314 @@ export function McpIcon(props: IconProps): React.ReactElement {
       <circle cx="18" cy="6" r="2.3" />
       <circle cx="18" cy="18" r="2.3" />
       <path d="M8.2 11 15.7 6.8M8.2 13l7.5 4.2" />
+    </svg>
+  )
+}
+
+export function CursorIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden focusable="false" {...props}>
+      <path d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23" />
+    </svg>
+  )
+}
+
+export function ClaudeIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden focusable="false" {...props}>
+      <path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z" />
+    </svg>
+  )
+}
+
+export function ClaudeCodeIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden focusable="false" {...props}>
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"
+      />
+    </svg>
+  )
+}
+
+export function CodexIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden focusable="false" {...props}>
+      <path d="M9.064 3.344a4.578 4.578 0 0 1 2.285-.312c1 .115 1.891.54 2.673 1.275.01.01.024.017.037.021a.09.09 0 0 0 .043 0 4.55 4.55 0 0 1 3.046.275l.047.022.116.057a4.581 4.581 0 0 1 2.188 2.399c.209.51.313 1.041.315 1.595a4.24 4.24 0 0 1-.134 1.223.123.123 0 0 0 .03.115c.594.607.988 1.33 1.183 2.17.289 1.425-.007 2.71-.887 3.854l-.136.166a4.548 4.548 0 0 1-2.201 1.388.123.123 0 0 0-.081.076c-.191.551-.383 1.023-.74 1.494-.9 1.187-2.222 1.846-3.711 1.838-1.187-.006-2.239-.44-3.157-1.302a.107.107 0 0 0-.105-.024c-.388.125-.78.143-1.204.138a4.441 4.441 0 0 1-1.945-.466 4.544 4.544 0 0 1-1.61-1.335c-.152-.202-.303-.392-.414-.617a5.81 5.81 0 0 1-.37-.961 4.582 4.582 0 0 1-.014-2.298.124.124 0 0 0 .006-.056.085.085 0 0 0-.027-.048 4.467 4.467 0 0 1-1.034-1.651 3.896 3.896 0 0 1-.251-1.192 5.189 5.189 0 0 1 .141-1.6c.337-1.112.982-1.985 1.933-2.618.212-.141.413-.251.601-.33.215-.089.43-.164.646-.227a.098.098 0 0 0 .065-.066 4.51 4.51 0 0 1 .829-1.615 4.535 4.535 0 0 1 1.837-1.388z" />
+      <path
+        d="m8.7 9.2 2.9 2.8-2.9 2.8M13.9 14.8h3.2"
+        fill="none"
+        stroke="var(--landing-ink)"
+        strokeWidth={2.1}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+export function OpenCodeIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden focusable="false" {...props}>
+      <path d="M22 24H2V0h20zM17 4.8H7v14.4h10z" />
+    </svg>
+  )
+}
+
+export function ActivityIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="M3 12h4l2.5-7 4 14 2.5-7H21" />
+    </svg>
+  )
+}
+
+export function FlagIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="M5 21V4" />
+      <path d="M5 4h10l-2 4 2 4H5" />
+    </svg>
+  )
+}
+
+export function PauseIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <rect x="7" y="5" width="3.5" height="14" rx="1" />
+      <rect x="13.5" y="5" width="3.5" height="14" rx="1" />
+    </svg>
+  )
+}
+
+export function BranchIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <circle cx="6" cy="6" r="2.4" />
+      <circle cx="18" cy="12" r="2.4" />
+      <circle cx="6" cy="18" r="2.4" />
+      <path d="M8.4 6H12a3 3 0 0 1 3 3v.6M15.6 14.4V15a3 3 0 0 1-3 3H8.4" />
+    </svg>
+  )
+}
+
+export function DatabaseIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <ellipse cx="12" cy="5.5" rx="7.5" ry="3" />
+      <path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6" />
+      <path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6" />
+    </svg>
+  )
+}
+
+export function AlertTriangleIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="M12 3.5 2.8 20h18.4L12 3.5Z" />
+      <path d="M12 9v5" />
+      <path d="M12 17.2v.1" />
+    </svg>
+  )
+}
+
+export function LayersIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+      <path d="m3 13 9 5 9-5M3 17l9 5 9-5" />
+    </svg>
+  )
+}
+
+export function LayoutGridIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+    </svg>
+  )
+}
+
+export function MonitorPlayIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <rect x="2" y="3" width="20" height="14" rx="2" />
+      <path d="m10 8.5 5 3.5-5 3.5Z" />
+      <path d="M8 21h8" />
+      <path d="M12 17v4" />
+    </svg>
+  )
+}
+
+export function ArrowRightLeftIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="M8 3 4 7l4 4" />
+      <path d="M4 7h16" />
+      <path d="m16 21 4-4-4-4" />
+      <path d="M20 17H4" />
+    </svg>
+  )
+}
+
+export function PanelRightIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M15 4v16" />
+    </svg>
+  )
+}
+
+export function CodeIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14" />
+    </svg>
+  )
+}
+
+export function RefreshCwIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="M20 11a8 8 0 1 0-2.3 6.1" />
+      <path d="M20 4v7h-7" />
+    </svg>
+  )
+}
+
+export function ShieldCheckIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="M12 3 4.5 6v5.5c0 4.4 3 7.7 7.5 9.5 4.5-1.8 7.5-5.1 7.5-9.5V6L12 3Z" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
+  )
+}
+
+export function DownloadIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="M12 3v12" />
+      <path d="m7 10 5 5 5-5" />
+      <path d="M4 20h16" />
+    </svg>
+  )
+}
+
+export function MoonIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
+    </svg>
+  )
+}
+
+export function SunIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+    </svg>
+  )
+}
+
+export function MonitorIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <rect x="3" y="4" width="18" height="13" rx="2" />
+      <path d="M8 21h8M12 17v4" />
+    </svg>
+  )
+}
+
+export function SplitIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <circle cx="5" cy="6" r="2" />
+      <circle cx="5" cy="18" r="2" />
+      <circle cx="19" cy="9" r="2" />
+      <path d="M5 8v8" />
+      <path d="M7 6h6a4 4 0 0 1 4 4v1" />
+    </svg>
+  )
+}
+
+export function SlidersIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+      <circle cx="15" cy="7" r="2.2" />
+      <circle cx="9" cy="17" r="2.2" />
+    </svg>
+  )
+}
+
+export function PanelLeftIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M9.5 4v16" />
+    </svg>
+  )
+}
+
+export function SearchIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4 4" />
+    </svg>
+  )
+}
+
+export function ClockIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7v5l3.5 2" />
+    </svg>
+  )
+}
+
+export function ChevronRightIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="m9 5 7 7-7 7" />
+    </svg>
+  )
+}
+
+export function PulseIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="M3 12h4l2-5 4 10 2-5h6" />
+    </svg>
+  )
+}
+
+export function CompareIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="M4 7h12" />
+      <path d="m13 4 3 3-3 3" />
+      <path d="M20 17H8" />
+      <path d="m11 14-3 3 3 3" />
+    </svg>
+  )
+}
+
+export function InfoIcon(props: IconProps): React.ReactElement {
+  return (
+    <svg {...iconProps(props)}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 11v5" />
+      <path d="M12 8v.1" />
     </svg>
   )
 }

@@ -19,40 +19,54 @@ export const sectionCompactClass = `${sectionShellClass} py-[26px] max-720:py-[7
 export const skipLinkClass =
   'fixed top-[10px] left-[10px] z-[200] rounded-[9px] bg-[#f3f3f3] px-[14px] py-[10px] text-[13px] font-semibold text-[#111] -translate-y-[160%] transition-transform duration-[180ms] ease-soft focus-visible:translate-y-0'
 
+/** Page backdrop + frame shell shared by the landing and content pages. */
+export const landingPageClass =
+  "min-h-screen bg-[var(--landing-outer)] px-8 py-0 text-[16px] leading-[1.65] text-[var(--landing-ink)] [font-family:var(--font-sans)] [--font-sans:var(--font-inter),-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] [--font-mono:var(--font-jetbrains),'SFMono-Regular',Consolas,monospace] max-[850px]:px-5 max-[600px]:px-[18px]"
+
+export const landingFrameClass =
+  "relative mx-auto w-full max-w-[80rem] border-x border-[var(--landing-line)] bg-[var(--landing-paper)] before:pointer-events-none before:absolute before:inset-y-0 before:right-full before:w-px before:bg-[var(--landing-line-2)] before:content-[''] after:pointer-events-none after:absolute after:inset-y-0 after:left-full after:w-px after:bg-[var(--landing-line-2)] after:content-['']"
+
+/** Shared landing section shell: hairline top border, padded inline. */
+export const landingSectionClass =
+  'scroll-mt-5 border-t border-[var(--landing-line)] px-11 py-[60px] max-[850px]:px-7 max-[850px]:py-[45px] max-[760px]:py-10'
+
+/** Shared nav pill design (theme toggle, GitHub, Install): the GitHub pill
+ * from light mode, colour-swapped in dark. See DESIGN.md. */
+export const navPillClass =
+  'inline-flex h-10 items-center justify-center gap-2 rounded-[10px] border border-[#171717] bg-[#252525] px-2.5 font-medium whitespace-nowrap text-[#fafafa] shadow-[inset_0_1px_0_rgba(255,255,255,0.13),0_1px_2px_rgba(23,23,23,0.15)] hover:bg-[#303030] active:bg-[#171717] active:shadow-[inset_0_1px_2px_rgba(0,0,0,0.33)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--landing-accent)] dark:border-[#dcdcdc] dark:bg-[#f3f3f3] dark:text-[#171717] dark:hover:bg-[#eaeaea] dark:active:bg-[#eaeaea] max-[540px]:h-[30px] max-[540px]:min-w-[30px] max-[540px]:rounded-[7px]'
+
 export const contentProseClass =
-  '[&>section+section]:mt-[clamp(40px,5vw,56px)] [&>section+section]:border-t [&>section+section]:border-line [&>section+section]:pt-[clamp(32px,4vw,44px)] ' +
-  '[&_h2]:text-[clamp(1.5rem,2.3vw,2rem)] [&_h2]:font-medium [&_h2]:leading-[1.15] [&_h2]:tracking-[-0.03em] [&_h2]:text-balance ' +
-  '[&_h3]:mt-[26px] [&_h3]:text-[16px] [&_h3]:font-medium ' +
-  '[&_p]:mt-4 [&_p]:text-[14.5px] [&_p]:leading-[1.72] [&_p]:text-ink-2 ' +
-  '[&_section>h2+p]:mt-[18px] ' +
-  '[&_ul]:mt-[18px] [&_ul]:grid [&_ul]:gap-[10px] ' +
-  '[&_ul_li]:relative [&_ul_li]:pl-[19px] [&_ul_li]:text-[14.5px] [&_ul_li]:leading-[1.65] [&_ul_li]:text-ink-2 ' +
-  "[&_ul_li]:before:absolute [&_ul_li]:before:top-[0.62em] [&_ul_li]:before:left-0 [&_ul_li]:before:h-[5px] [&_ul_li]:before:w-[5px] [&_ul_li]:before:rotate-45 [&_ul_li]:before:border [&_ul_li]:before:border-[#777] [&_ul_li]:before:bg-[#1a1a1a] [&_ul_li]:before:content-[''] " +
-  '[&_p_a]:text-[#e4e4e4] [&_p_a]:underline [&_p_a]:[text-decoration-color:#ffffff40] [&_p_a]:underline-offset-[3px] [&_p_a]:transition-[text-decoration-color] [&_p_a]:duration-[160ms] [&_p_a:hover]:decoration-white ' +
-  '[&_li_a]:text-[#e4e4e4] [&_li_a]:underline [&_li_a]:[text-decoration-color:#ffffff40] [&_li_a]:underline-offset-[3px] [&_li_a]:transition-[text-decoration-color] [&_li_a]:duration-[160ms] [&_li_a:hover]:decoration-white ' +
-  '[&_strong]:font-medium [&_strong]:text-[#dedede] ' +
-  '[&_code]:rounded-[4px] [&_code]:border [&_code]:border-line [&_code]:bg-[#101010] [&_code]:px-[5px] [&_code]:py-px [&_code]:text-[0.88em] [&_code]:text-[#c6c6c6] ' +
-  'max-560:[&_p]:text-[14px] max-560:[&_ul_li]:text-[14px]'
+  '[&>section+section]:mt-8 ' +
+  '[&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:text-[18px] [&_h2]:font-medium [&_h2]:leading-[1.35] [&_h2]:tracking-tight [&_h2]:text-[var(--landing-ink)] ' +
+  '[&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:text-[15px] [&_h3]:font-medium [&_h3]:text-[var(--landing-ink)] ' +
+  '[&_p]:mt-4 [&_p]:text-[15px] [&_p]:leading-[1.8] [&_p]:text-[var(--landing-muted)] ' +
+  '[&_ul]:mt-4 [&_ul]:grid [&_ul]:gap-2.5 [&_ul]:list-none [&_ul]:p-0 ' +
+  '[&_ul_li]:relative [&_ul_li]:pl-5 [&_ul_li]:text-[15px] [&_ul_li]:leading-[1.75] [&_ul_li]:text-[var(--landing-muted)] ' +
+  "[&_ul_li]:before:absolute [&_ul_li]:before:top-[0.62em] [&_ul_li]:before:left-0 [&_ul_li]:before:h-[5px] [&_ul_li]:before:w-[5px] [&_ul_li]:before:rotate-45 [&_ul_li]:before:bg-[var(--landing-faint)] [&_ul_li]:before:content-[''] " +
+  '[&_a]:text-[var(--landing-ink)] [&_a]:underline [&_a]:decoration-[var(--landing-line-2)] [&_a]:underline-offset-4 [&_a]:transition-[text-decoration-color] [&_a]:duration-[160ms] hover:[&_a]:decoration-[var(--landing-ink)] ' +
+  '[&_strong]:font-medium [&_strong]:text-[var(--landing-ink)] ' +
+  '[&_code]:rounded-[4px] [&_code]:bg-[var(--landing-secondary)] [&_code]:px-[5px] [&_code]:py-px [&_code]:font-mono [&_code]:text-[0.86em] [&_code]:text-[var(--landing-ink)]'
 
 export const contentNoteClass =
-  'border border-line border-l-2 border-l-[#8a8a8a] rounded-r-[10px] bg-[#0a0a0a] px-[18px] py-4 text-[#b9b9b9]!'
+  'rounded-[10px] border border-[var(--landing-line)] bg-[var(--landing-secondary)] px-[18px] py-4 text-[14px]! leading-[1.7]! text-[var(--landing-muted)]!'
 
 export const contentCopyrightClass =
-  'text-[12.5px]! tracking-[0.02em] text-[#d6d6d6]! font-mono'
+  'font-mono text-[13px]! tracking-[0.02em] text-[var(--landing-ink)]!'
 
-export const contentTableWrapClass = 'mt-5 overflow-x-auto rounded-[12px] border border-line'
+export const contentTableWrapClass =
+  'mt-4 overflow-x-auto rounded-[12px] border border-[var(--landing-line)]'
 
 export const contentTableClass =
   'w-full border-collapse text-[13.5px] leading-[1.55] ' +
-  '[&_th]:border-b [&_th]:border-line [&_th]:p-[13px_16px] [&_th]:text-left [&_th]:align-top [&_th]:bg-[#0b0b0b] [&_th]:font-mono [&_th]:text-[11px] [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.1em] [&_th]:text-ink-3 ' +
-  '[&_td]:border-b [&_td]:border-line [&_td]:p-[13px_16px] [&_td]:text-left [&_td]:align-top [&_td]:text-ink-2 ' +
+  '[&_th]:border-b [&_th]:border-[var(--landing-line)] [&_th]:p-[13px_16px] [&_th]:text-left [&_th]:align-top [&_th]:bg-[var(--landing-secondary)] [&_th]:font-mono [&_th]:text-[12px] [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.1em] [&_th]:text-[var(--landing-faint)] ' +
+  '[&_td]:border-b [&_td]:border-[var(--landing-line)] [&_td]:p-[13px_16px] [&_td]:text-left [&_td]:align-top [&_td]:text-[var(--landing-muted)] ' +
   '[&_tbody_tr:last-child_td]:border-b-0 ' +
-  '[&_td:first-child]:w-[34%] [&_td:first-child]:text-[#dedede] ' +
+  '[&_td:first-child]:w-[34%] [&_td:first-child]:font-medium [&_td:first-child]:text-[var(--landing-ink)] ' +
   'max-560:text-[13px] max-560:[&_th]:p-[11px_12px] max-560:[&_td]:p-[11px_12px] max-560:[&_td:first-child]:w-[42%]'
 
 export const contentLicenseClass =
-  'mt-[22px] overflow-x-auto rounded-[12px] border border-line bg-[#080808] p-[clamp(20px,3vw,30px)] font-mono text-[12.5px] leading-[1.75] whitespace-pre-wrap text-[#bdbdbd] ' +
-  '[&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0! [&_code]:text-inherit [&_code]:[font-size:inherit]!'
+  'mt-4 overflow-x-auto rounded-[12px] border border-[var(--landing-line)] bg-[var(--landing-secondary)] p-[clamp(20px,3vw,30px)] font-mono text-[13.5px] leading-[1.75] whitespace-pre-wrap text-[var(--landing-secondary-ink)] ' +
+  '[&_code]:bg-transparent! [&_code]:p-0! [&_code]:text-inherit [&_code]:[font-size:inherit]!'
 
 export const releaseHeadClass = 'flex flex-wrap items-baseline gap-3'
 
@@ -60,10 +74,10 @@ export const releaseTitleClass =
   'text-[clamp(1.9rem,3vw,2.6rem)]! tracking-[-0.04em]!'
 
 export const releaseDateClass =
-  'font-mono text-[11px] uppercase tracking-[0.1em] text-ink-3'
+  'font-mono text-[12.5px] uppercase tracking-[0.1em] text-ink-3'
 
 export const releaseBadgeClass =
-  'rounded-full border border-live/40 bg-live/[0.08] px-2 py-[3px] font-mono text-[10px] uppercase tracking-[0.12em] text-live'
+  'rounded-full border border-live/40 bg-live/[0.08] px-2 py-[3px] font-mono text-[12px] uppercase tracking-[0.12em] text-live'
 
 export const releaseGroupClass = 'mt-[26px] [&_h3]:mt-0! [&_ul]:mt-3!'
 
@@ -83,9 +97,9 @@ export const systemFigureClass =
   'relative grid min-h-0 select-none grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] rounded-[18px] border border-line-2 bg-card bg-[radial-gradient(ellipse_58%_56%_at_50%_48%,#ffffff06,transparent_72%)] p-[18px_20px] shadow-[inset_0_1px_#ffffff0a] transition-[border-color,--iso-ink] duration-300 [--iso-fill:#0d0d0d] [--iso-grid:#ffffff0e] [--iso-hot:#ededed] [--iso-ink:#ffffff70] [--iso-side:#070707] hover:border-white/20 hover:[--iso-ink:#ffffff94] max-720:rounded-[13px] max-720:p-[14px]'
 
 export const systemFigureTopClass =
-  'pointer-events-none flex items-center justify-between gap-3 font-mono text-[12.5px] leading-none text-ink-3'
+  'pointer-events-none flex items-center justify-between gap-3 font-mono text-[13.5px] leading-none text-ink-3'
 
-export const systemFigureTopLabelClass = 'text-[12px] uppercase tracking-[0.08em]'
+export const systemFigureTopLabelClass = 'text-[13px] uppercase tracking-[0.08em]'
 
 export const systemStageClass =
   'relative grid min-h-0 grid-cols-[minmax(0,1fr)] place-items-center'
@@ -133,18 +147,18 @@ export const systemNodeClass =
 export const systemSecClass = '[&+&]:mt-[13px] [&+&]:border-t [&+&]:border-line [&+&]:pt-3'
 
 export const systemNodeHeadClass =
-  'm-0 font-mono text-[12px] font-normal leading-[1.2] tracking-[0.08em] uppercase text-ink-3'
+  'm-0 font-mono text-[13px] font-normal leading-[1.2] tracking-[0.08em] uppercase text-ink-3'
 
 export const systemNodeTitleClass =
   'm-0 flex items-center gap-[9px] whitespace-nowrap text-[16px] font-medium tracking-[-0.02em] text-ink'
 
 export const systemNodeFnsClass =
-  'm-0 mt-[10px] font-mono text-[12px] font-normal leading-[1.6] tracking-[0.06em] uppercase text-ink-2 [&>span]:whitespace-nowrap [&_span_span]:whitespace-nowrap max-959:text-[11px] max-959:leading-[1.7] max-959:tracking-[0.04em] max-959:[&>span]:whitespace-normal max-959:[&_span_span]:whitespace-normal'
+  'm-0 mt-[10px] font-mono text-[13px] font-normal leading-[1.6] tracking-[0.06em] uppercase text-ink-2 [&>span]:whitespace-nowrap [&_span_span]:whitespace-nowrap max-959:text-[12.5px] max-959:leading-[1.7] max-959:tracking-[0.04em] max-959:[&>span]:whitespace-normal max-959:[&_span_span]:whitespace-normal'
 
 export const systemNodeListClass = 'mt-[11px] grid list-none gap-[6px] p-0'
 
 export const systemNodeListTextClass =
-  'font-mono text-[12px] font-normal leading-[1.3] tracking-[0.06em] uppercase text-ink-2 max-420:text-[11px] max-420:tracking-[0.04em]'
+  'font-mono text-[13px] font-normal leading-[1.3] tracking-[0.06em] uppercase text-ink-2 max-420:text-[12.5px] max-420:tracking-[0.04em]'
 
 export const systemNodeRow2Class =
   'mt-[11px] flex list-none flex-wrap gap-[8px_16px] p-0'
@@ -173,7 +187,7 @@ export const systemWireDotClass =
 export const systemLanesClass = 'flex items-center justify-center gap-[7px]'
 
 export const systemLaneTextClass =
-  'ml-[6px] font-mono text-[12px] leading-[1.5] tracking-[0.06em] uppercase text-ink-3'
+  'ml-[6px] font-mono text-[13px] leading-[1.5] tracking-[0.06em] uppercase text-ink-3'
 
 export const systemDotClass =
   'size-[7px] flex-none rounded-full bg-live shadow-[0_0_0_3px_rgba(74,222,128,0.14)]'
@@ -202,13 +216,13 @@ export const privacyShieldClass = 'fill-none'
 export const regressionDiagramClass = 'block h-auto w-full'
 
 export const diagramLabelClass =
-  'fill-[#ededed] font-mono text-[12px] font-medium uppercase tracking-[0.12em]'
+  'fill-[#ededed] font-mono text-[13px] font-medium uppercase tracking-[0.12em]'
 
-export const diagramSmallClass = 'fill-[#8a8a8a] font-mono text-[11px] tracking-[0.03em]'
+export const diagramSmallClass = 'fill-[#8a8a8a] font-mono text-[12.5px] tracking-[0.03em]'
 
-export const diagramSmallHotClass = 'fill-[#d8d8d8] font-mono text-[11px] tracking-[0.03em]'
+export const diagramSmallHotClass = 'fill-[#d8d8d8] font-mono text-[12.5px] tracking-[0.03em]'
 
-export const diagramSmallLiveClass = 'fill-live font-mono text-[11px] tracking-[0.03em]'
+export const diagramSmallLiveClass = 'fill-live font-mono text-[12.5px] tracking-[0.03em]'
 
 export const diagramPanelClass =
   'fill-[#0c0c0cb8] stroke-[#ffffff1a] [vector-effect:non-scaling-stroke]'
