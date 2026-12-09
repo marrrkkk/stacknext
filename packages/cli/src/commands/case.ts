@@ -20,10 +20,11 @@ import {
   MAX_TITLE_LENGTH,
   redactCaseText,
 } from '../cases-storage.js'
+import { buildCaseReport, formatCaseReport } from '../case-report.js'
 import { printCheck, printSection, style } from '../output.js'
 import { detectProject } from '../project.js'
 
-export interface CaseNewOptions {
+interface CaseNewOptions {
   title?: string
   hypothesis?: string
   evidence?: string[]
@@ -31,30 +32,30 @@ export interface CaseNewOptions {
   json?: boolean
 }
 
-export interface CaseAddOptions {
+interface CaseAddOptions {
   evidence?: string
   note?: string
   session?: string
   json?: boolean
 }
 
-export interface CaseNoteOptions {
+interface CaseNoteOptions {
   text?: string
   session?: string
   json?: boolean
 }
 
-export interface CaseCloseOptions {
+interface CaseCloseOptions {
   status?: string
   session?: string
   json?: boolean
 }
 
-export interface CaseListOptions {
+interface CaseListOptions {
   json?: boolean
 }
 
-export interface CaseShowOptions {
+interface CaseShowOptions {
   json?: boolean
 }
 
@@ -239,6 +240,18 @@ export async function runCaseShow(
   return 0
 }
 
+async function runCaseReport(
+  id: string,
+  options: CaseShowOptions,
+  cwd = process.cwd(),
+): Promise<number> {
+  const { view } = await resolveCase(cwd, id)
+  const report = buildCaseReport(view)
+  if (options.json) console.log(JSON.stringify(report, null, 2))
+  else console.log(formatCaseReport(report))
+  return 0
+}
+
 export function registerCaseCommand(program: Command, cwd: string): void {
   const cases = program.command('case').description('Manage local, append-only investigation cases')
 
@@ -308,6 +321,16 @@ export function registerCaseCommand(program: Command, cwd: string): void {
     .option('--json', 'print the case as JSON')
     .action(async (id: string, options: CaseShowOptions) => {
       const code = await runCaseShow(id, options, cwd)
+      if (code !== 0) process.exitCode = code
+    })
+
+  cases
+    .command('report')
+    .description('Render a reviewable report of what an agent saw, concluded and verified')
+    .argument('<id>', 'case id')
+    .option('--json', 'print the report as JSON')
+    .action(async (id: string, options: CaseShowOptions) => {
+      const code = await runCaseReport(id, options, cwd)
       if (code !== 0) process.exitCode = code
     })
 }

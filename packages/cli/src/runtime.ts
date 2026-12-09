@@ -4,10 +4,10 @@ import { chmod, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { z } from 'zod'
 
-export const RUNTIME_DIR_NAME = '.stacknext'
-export const RUNTIME_FILE_NAME = 'run.json'
+const RUNTIME_DIR_NAME = '.stacknext'
+const RUNTIME_FILE_NAME = 'run.json'
 
-export const runtimeStateSchema = z
+const runtimeStateSchema = z
   .object({
     version: z.literal(1),
     pid: z.number().int().positive(),
@@ -102,7 +102,7 @@ async function removeLockIfUnchanged(
  * token-bearing file is written, so an interrupted start cannot leave a token
  * exposed to `git add`.
  */
-export async function ensureRuntimeDir(projectDir: string): Promise<string> {
+async function ensureRuntimeDir(projectDir: string): Promise<string> {
   const dir = runtimeDir(projectDir)
   await mkdir(dir, { recursive: true, mode: 0o700 })
   await chmod(dir, 0o700).catch(() => undefined)
@@ -244,11 +244,18 @@ export function isProcessAlive(pid: number): boolean {
   }
 }
 
-export function isLoopbackHostname(hostname: string): boolean {
-  return (
-    hostname === '127.0.0.1' ||
-    hostname === 'localhost' ||
-    hostname === '[::1]' ||
-    hostname === '::1'
-  )
+/**
+ * Closes a programmatic launcher's IPC channel without ever throwing
+ * (historical fix c2968dd): the launcher may have closed the channel
+ * first, and shutdown must still complete and report its exit.
+ */
+export function disconnectQuietly(proc: {
+  connected?: boolean
+  disconnect?: () => void
+}): void {
+  try {
+    if (proc.connected) proc.disconnect?.()
+  } catch {
+    // The launcher may have closed the channel first.
+  }
 }

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { request as httpRequest } from 'node:http'
 import {
+  STACKNEXT_DIAGNOSTICS_RULE_SET_VERSION,
   parseStackNextConfig,
   type AgentsResponse,
   type AgentSessionResponse,
@@ -593,7 +594,7 @@ describe('local collector', () => {
     expect(response.status).toBe(200)
     const list = (await response.json()) as DiagnosticListResponse
     expect(list.engineVersion).toBe(DIAGNOSTICS_ENGINE_VERSION)
-    expect(list.ruleSetVersion).toBe(2)
+    expect(list.ruleSetVersion).toBe(STACKNEXT_DIAGNOSTICS_RULE_SET_VERSION)
     expect(list.sample.spans).toBe(4)
     expect(list.sample.errors).toBe(2)
     expect(list.sample.databaseQueries).toBe(5)

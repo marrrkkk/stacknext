@@ -9,13 +9,13 @@ import { detectProject } from '../project.js'
 import { CLI_VERSION } from '../version.js'
 import { markerForRun, runLines } from './regression-shared.js'
 
-export interface RunsListOptions {
+interface RunsListOptions {
   json?: boolean
   limit?: string
   offset?: string
 }
 
-export interface RunsShowOptions {
+interface RunsShowOptions {
   json?: boolean
 }
 
@@ -32,7 +32,7 @@ function summaryLine(run: RunSummary, now: number): string {
   return `${markerForRun(run.status)} ${style.bold(run.name)} ${style.dim(run.id)} — ${run.status}, ${run.scenarios} scenarios, ${run.samples} samples (${run.verifiedSamples} verified, ${run.incompleteSamples} incomplete), ${formatRelativeTime(run.createdAt, now)}, ${formatDuration(run.durationMs)}`
 }
 
-export async function runRunsList(
+async function runRunsList(
   options: RunsListOptions,
   cwd = process.cwd(),
 ): Promise<number> {
@@ -62,7 +62,7 @@ export async function runRunsList(
   return 0
 }
 
-export async function runRunsShow(
+async function runRunsShow(
   id: string,
   options: RunsShowOptions,
   cwd = process.cwd(),

@@ -2,7 +2,7 @@ import { readFile, readdir, realpath } from 'node:fs/promises'
 import path from 'node:path'
 import { isProcessAlive } from './runtime.js'
 
-export interface RunningNextDev {
+interface RunningNextDev {
   pid: number
   port?: number
   appUrl?: string

@@ -1,6 +1,7 @@
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import { rmSync } from 'node:fs'
 import path from 'node:path'
+import type { OverviewResponse } from '@stacknext/core'
 import { nextOtelVerboseStatus } from '@stacknext/core'
 import { loadConfig } from '@stacknext/core/config-file'
 import type { Command } from 'commander'
@@ -20,12 +21,15 @@ import {
   writeRuntimeState,
   type RuntimeLock,
   type RuntimeState,
+  disconnectQuietly,
 } from '../runtime.js'
 import { resolveDashboardDir, startCollector } from '../collector/server.js'
+import { collectorJson } from '../http.js'
 import { detectRunningNextDev } from '../next-dev.js'
+import { formatTopIssue, topIssueFromOverview } from '../top-issue.js'
 import { CLI_VERSION } from '../version.js'
 
-export interface DevOptions {
+interface DevOptions {
   open?: boolean
   quiet?: boolean
   token?: string
@@ -46,7 +50,7 @@ function openBrowser(url: string): void {
   }
 }
 
-export function buildDevEnvironment(
+function buildDevEnvironment(
   base: NodeJS.ProcessEnv,
   collectorUrl: string,
   token: string,
@@ -76,7 +80,7 @@ export function buildDevEnvironment(
   }
 }
 
-export function nextDevCommand(
+function nextDevCommand(
   project: Pick<ProjectInfo, 'packageManager'>,
   nextArgs: string[],
 ): { command: string; args: string[] } {
@@ -99,7 +103,7 @@ async function assertNotAlreadyRunning(projectDir: string): Promise<void> {
   await removeRuntimeState(projectDir)
 }
 
-export async function runDev(
+async function runDev(
   options: DevOptions,
   nextArgs: string[],
   cwd = process.cwd(),
@@ -144,6 +148,9 @@ async function runDevLocked(
   const token = options.token ?? generateToken()
   const projectName = config.projectName ?? project.name
   const startedAt = Date.now()
+  let shuttingDown = false
+  let topIssueTimer: ReturnType<typeof setInterval> | null = null
+  let lastTopIssue = ''
   const nextOtelVerbose = nextOtelVerboseStatus(
     config.instrumentation.verbose,
     process.env.NEXT_OTEL_VERBOSE,
@@ -220,6 +227,30 @@ async function runDevLocked(
     printCheck('pass', `${path.relative(project.dir, project.instrumentationPath)} detected`)
   }
 
+  if (!options.quiet) {
+    const pollTopIssue = async (): Promise<void> => {
+      if (shuttingDown) return
+      try {
+        const overview = await collectorJson<OverviewResponse>(
+          collectorUrl,
+          '/api/summary',
+          token,
+        )
+        const issue = topIssueFromOverview(overview)
+        const key = issue ? `${issue.rank}:${issue.title}` : 'waiting'
+        if (key !== lastTopIssue) {
+          lastTopIssue = key
+          console.log(formatTopIssue(issue, collector.url))
+        }
+      } catch {
+        // Diagnostics are advisory; a transient collector read must not stop dev.
+      }
+    }
+    void pollTopIssue()
+    topIssueTimer = setInterval(() => void pollTopIssue(), 5_000)
+    topIssueTimer.unref?.()
+  }
+
   if (options.open) openBrowser(collector.url)
 
   const devCommand = nextDevCommand(project, nextArgs)
@@ -234,7 +265,6 @@ async function runDevLocked(
   )
 
   let child: ChildProcess | null = null
-  let shuttingDown = false
   let resolveExit: ((code: number) => void) | null = null
   const finished = new Promise<number>((resolve) => {
     resolveExit = resolve
@@ -245,6 +275,10 @@ async function runDevLocked(
   const shutdown = async (exitCode: number): Promise<void> => {
     if (shuttingDown) return
     shuttingDown = true
+    if (topIssueTimer) {
+      clearInterval(topIssueTimer)
+      topIssueTimer = null
+    }
     try {
       await terminateChild(child)
     } catch (error) {
@@ -295,11 +329,7 @@ async function runDevLocked(
     detachHandlers?.()
     // An IPC channel created by a programmatic launcher keeps the event loop
     // alive after cleanup; close it before reporting the exit.
-    try {
-      if (process.connected) process.disconnect()
-    } catch {
-      // The launcher may have closed the channel first.
-    }
+    disconnectQuietly(process)
     resolveExit?.(exitCode)
   }
 

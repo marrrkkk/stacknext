@@ -6,7 +6,7 @@ import { collectorJson } from '../http.js'
 import { printCheck, printSection, style } from '../output.js'
 import { requireRunningState } from '../session.js'
 
-export interface ExportOptions {
+interface ExportOptions {
   output?: string
   stdout?: boolean
   force?: boolean
@@ -25,7 +25,7 @@ async function exists(file: string): Promise<boolean> {
   }
 }
 
-export async function runExport(
+async function runExport(
   options: ExportOptions,
   cwd = process.cwd(),
 ): Promise<number> {

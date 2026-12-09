@@ -13,7 +13,7 @@ import {
 import { fileExists, isGeneratedInstrumentation } from './init.js'
 import { installedSkills } from './skill.js'
 
-export interface UninstallOptions {
+interface UninstallOptions {
   yes?: boolean
   keepConfig?: boolean
   removeData?: boolean

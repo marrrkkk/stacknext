@@ -2,11 +2,18 @@ import { spawn } from 'node:child_process'
 import { access, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { Command } from 'commander'
+import {
+  DEFAULT_DASHBOARD_PORT,
+  DEFAULT_MAX_SPANS,
+  DEFAULT_RETENTION_MS,
+  DEFAULT_SLOW_REQUEST_MS,
+} from '@stacknext/core'
 import { CONFIG_FILE_NAME, configPath, loadConfig } from '@stacknext/core/config-file'
 import {
   detectProject,
   installCommand,
   isStackNextIntegrated,
+  quickstartPlan,
   type ProjectInfo,
 } from '../project.js'
 import { printCheck, printSection, style } from '../output.js'
@@ -81,7 +88,7 @@ export function isGeneratedInstrumentation(source: string): boolean {
   )
 }
 
-export function manualPatchSnippet(): string {
+function manualPatchSnippet(): string {
   return [
     "import { registerStackNext, onRequestError as stackNextOnRequestError } from '@stacknext/next'",
     '',
@@ -120,7 +127,7 @@ async function runInstall(project: ProjectInfo): Promise<boolean> {
   })
 }
 
-export interface InitOptions {
+interface InitOptions {
   install?: boolean
   agents?: boolean
   skipAgents?: boolean
@@ -166,8 +173,8 @@ export async function runInit(options: InitOptions, cwd = process.cwd()): Promis
   if (!(await fileExists(configFile))) {
     const config = {
       projectName: project.name,
-      dashboard: { port: 4400 },
-      collector: { maxSpans: 5_000, retentionMs: 600_000 },
+      dashboard: { port: DEFAULT_DASHBOARD_PORT },
+      collector: { maxSpans: DEFAULT_MAX_SPANS, retentionMs: DEFAULT_RETENTION_MS },
       instrumentation: { verbose: false, captureFetch: true, captureErrors: true },
       privacy: {
         captureHeaders: false,
@@ -176,7 +183,7 @@ export async function runInit(options: InitOptions, cwd = process.cwd()): Promis
         redactSensitiveData: true,
       },
       database: { drizzle: project.hasDrizzle, prisma: project.hasPrisma },
-      slowRequestMs: 500,
+      slowRequestMs: DEFAULT_SLOW_REQUEST_MS,
       agents: { audit: true },
     }
     await writeFile(configFile, `${JSON.stringify(config, null, 2)}\n`, { mode: 0o600 })
@@ -262,14 +269,21 @@ export async function runInit(options: InitOptions, cwd = process.cwd()): Promis
     }
   }
 
+  // `project` was detected before init wrote the config and instrumentation,
+  // so recompute the plan from the current on-disk state. The install step may
+  // also have added packages since detection.
+  const current = await detectProject(cwd)
+  const plan = quickstartPlan(current)
   printSection('Next steps')
   console.log(
-    `1. Run ${style.cyan('stacknext dev')} (or ${style.cyan('stacknext dev --install')} if packages are missing).`,
+    `Start the collector and your app with one command: ${style.cyan(plan.command)}`,
   )
-  console.log(`2. Open the dashboard and make a request to your app.`)
-  console.log(`3. Run ${style.cyan('stacknext doctor')} if data does not appear.`)
+  if (plan.pending.length > 0) {
+    for (const step of plan.pending) console.log(`  · ${step}`)
+  }
+  console.log(`Then open the dashboard, make a request, and run ${style.cyan('stacknext diagnose')} to see the ranked findings.`)
   console.log(
-    `4. Optional: install the Agent Skill for your AI client with ${style.cyan('stacknext skill install --client opencode')} (or codex/claude-code).`,
+    `Optional: install the Agent Skill with ${style.cyan('stacknext skill install --client opencode')} (or codex/claude-code).`,
   )
   return 0
 }

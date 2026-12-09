@@ -1,7 +1,7 @@
 import { readRuntimeState, isProcessAlive, removeRuntimeState } from './runtime.js'
 import type { RuntimeState } from './runtime.js'
 
-export class NotRunningError extends Error {
+class NotRunningError extends Error {
   constructor(message: string) {
     super(message)
     this.name = 'NotRunningError'

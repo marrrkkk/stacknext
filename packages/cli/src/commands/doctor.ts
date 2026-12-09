@@ -12,7 +12,7 @@ import {
 } from '../agents.js'
 import { collectorJson } from '../http.js'
 import { printSection, style } from '../output.js'
-import { detectProject } from '../project.js'
+import { detectProject, quickstartPlan, type QuickstartPlan } from '../project.js'
 import { isProcessAlive, readRuntimeState, runtimeStatePath } from '../runtime.js'
 import { resolveDashboardDir } from '../collector/server.js'
 import { requireRunningState } from '../session.js'
@@ -28,7 +28,7 @@ interface DoctorCheck {
   detail?: string
 }
 
-export interface DoctorOptions {
+interface DoctorOptions {
   json?: boolean
 }
 
@@ -74,10 +74,18 @@ export async function runDoctor(
   let config: StackNextConfig | null = null
   let projectName = path.basename(cwd)
   let projectDir: string | null = null
+  let quickstart: QuickstartPlan | null = null
   try {
     const project = await detectProject(cwd)
     projectName = project.name
     projectDir = project.dir
+    quickstart = quickstartPlan(project)
+    add(
+      'Quickstart',
+      quickstart.ready ? 'pass' : 'warn',
+      quickstart.ready ? 'One command reaches a live sample' : 'Setup steps remain',
+      quickstart.command,
+    )
     add('Project', 'pass', `Project ${project.name}`, project.dir)
     if (project.nextVersion === null) {
       add('Project', 'fail', 'Next.js dependency not found')
@@ -375,7 +383,19 @@ export async function runDoctor(
   const warnings = checks.filter((check) => check.status === 'warn').length
 
   if (options.json) {
-    console.log(JSON.stringify({ projectName, checks, failures, warnings }, null, 2))
+    console.log(
+      JSON.stringify(
+        {
+          projectName,
+          checks,
+          failures,
+          warnings,
+          ...(quickstart ? { quickstart } : {}),
+        },
+        null,
+        2,
+      ),
+    )
   } else {
     console.log(`${style.bold('StackNext doctor')} — ${projectName}`)
     let currentGroup = ''

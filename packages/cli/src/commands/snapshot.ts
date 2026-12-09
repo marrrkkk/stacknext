@@ -36,7 +36,7 @@ async function snapshotMaxBytes(projectDir: string): Promise<number> {
   }
 }
 
-export interface SnapshotSaveOptions {
+interface SnapshotSaveOptions {
   label?: string
   json?: boolean
 }
@@ -47,22 +47,22 @@ export interface SnapshotListOptions {
   offset?: string
 }
 
-export interface SnapshotShowOptions {
+interface SnapshotShowOptions {
   json?: boolean
 }
 
-export interface SnapshotExportOptions {
+interface SnapshotExportOptions {
   output?: string
   stdout?: boolean
   force?: boolean
 }
 
-export interface SnapshotImportOptions {
+interface SnapshotImportOptions {
   json?: boolean
   label?: string
 }
 
-export interface SnapshotDeleteOptions {
+interface SnapshotDeleteOptions {
   yes?: boolean
   json?: boolean
 }
@@ -96,7 +96,7 @@ function sourceLabel(source: SnapshotSummary['source']): string {
   return 'manual'
 }
 
-export function snapshotLines(snapshot: SnapshotSummary, now = Date.now()): string[] {
+function snapshotLines(snapshot: SnapshotSummary, now = Date.now()): string[] {
   const window =
     snapshot.sample.firstEventTime !== null && snapshot.sample.lastEventTime !== null
       ? `${formatDuration(snapshot.sample.lastEventTime - snapshot.sample.firstEventTime)} sample window`

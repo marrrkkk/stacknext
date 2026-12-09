@@ -59,4 +59,32 @@ describe('runtime lock', () => {
 
     await second.release()
   })
+
+  it('serializes concurrent startup attempts: exactly one winner (property)', async () => {
+    // d6d7c6a invariant: simultaneous `stacknext dev` startups for one
+    // project must serialize through the runtime lock — never two holders.
+    for (let round = 0; round < 5; round += 1) {
+      const projectDir = await project()
+      const attempts = await Promise.allSettled(
+        Array.from({ length: 6 }, () => acquireRuntimeLock(projectDir)),
+      )
+      const winners = attempts.filter((attempt) => attempt.status === 'fulfilled')
+      const losers = attempts.filter((attempt) => attempt.status === 'rejected')
+      expect(winners, `round=${round}`).toHaveLength(1)
+      expect(losers).toHaveLength(attempts.length - 1)
+      for (const loser of losers) {
+        expect(String((loser as PromiseRejectedResult).reason)).toMatch(
+          /already starting or running/,
+        )
+      }
+      const winner = (winners[0] as PromiseFulfilledResult<Awaited<ReturnType<typeof acquireRuntimeLock>>>).value
+      // While the winner holds the lock, a fresh attempt still loses.
+      await expect(acquireRuntimeLock(projectDir)).rejects.toThrow(
+        /already starting or running/,
+      )
+      await winner.release()
+      const next = await acquireRuntimeLock(projectDir)
+      await next.release()
+    }
+  })
 })

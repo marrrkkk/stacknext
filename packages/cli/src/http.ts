@@ -1,3 +1,5 @@
+import { DEFAULT_TRANSPORT_TIMEOUT_MS } from '@stacknext/core'
+
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]', '::1'])
 
 export class CollectorApiError extends Error {
@@ -39,7 +41,7 @@ export async function collectorFetch(
   const response = await fetch(url, {
     ...init,
     headers,
-    signal: init.signal ?? AbortSignal.timeout(5_000),
+    signal: init.signal ?? AbortSignal.timeout(DEFAULT_TRANSPORT_TIMEOUT_MS),
   })
   return response
 }

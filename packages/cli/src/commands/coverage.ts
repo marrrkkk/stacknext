@@ -5,7 +5,7 @@ import { formatRelativeTime, printBanner, style } from '../output.js'
 import { requireRunningState } from '../session.js'
 import { CLI_VERSION } from '../version.js'
 
-export interface CoverageOptions {
+interface CoverageOptions {
   json?: boolean
 }
 
@@ -58,7 +58,7 @@ function formatEvidence(item: CoverageItem, now: number): string {
   return parts.join(' · ')
 }
 
-export function formatCoverageReport(report: CoverageReport): string {
+function formatCoverageReport(report: CoverageReport): string {
   const lines: string[] = []
   const first = report.sample.firstEventTime
   const last = report.sample.lastEventTime
@@ -118,7 +118,7 @@ export function formatCoverageReport(report: CoverageReport): string {
   return lines.join('\n')
 }
 
-export async function runCoverage(
+async function runCoverage(
   options: CoverageOptions,
   cwd = process.cwd(),
 ): Promise<number> {
