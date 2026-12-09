@@ -34,7 +34,7 @@ every tool.
    - known route: `{ "route": "/api/error" }`
    - known error name: `{ "name": "Error" }`
    - free text: `{ "q": "database is locked" }`
-3. Pick the most recent relevant error and call `get_error` with its `id`.
+3. Pick the most recent relevant error and call `get_error` with its `errorId`.
    Read:
    - `error.message` and `error.stack` (already redacted)
    - `error.route`, `error.method`, `error.requestPath`

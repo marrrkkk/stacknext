@@ -122,7 +122,8 @@ is involved.
    command; the CLI saves the claim and result. Use `stacknext verify --case
    <case-id> --json` alone to re-run the saved claim. Each run appends one
    verification event.
-5. Exit codes are 0 supported, 1 contradicted and 2 unverifiable/error.
+5. Exit codes are 0 supported, 1 contradicted and 2 unverifiable. Errors
+   (invalid arguments, collector failures) exit 1 with an error message.
 
 ## Documentation sources
 
@@ -160,7 +161,8 @@ version checks and optional-package handling.
 | Find and inspect comparisons | `stacknext_list_comparisons`, `stacknext_get_comparison` |
 | Find and inspect saved snapshots | `stacknext_list_snapshots`, `stacknext_get_snapshot`, `stacknext_get_snapshot_trace` |
 
-All list tools accept `limit` (1-200) and `offset`. The default limit is 50.
+All list tools accept `limit` (1-200) and `offset`. The default limit is 50
+(`find_slow_requests` defaults to 20).
 `list_errors` omits stacks unless `includeStack: true`; use `get_error` for the
 full stack. See `references/tools.md` for every argument and response field.
 
@@ -174,7 +176,7 @@ investigation; the same evidence rules apply.
 1. `get_project_summary` to confirm errors exist and note the time window.
 2. `list_errors` filtered by `route`, `name` or `q`. Start without
    `includeStack` to keep context small.
-3. Pick the latest matching error and call `get_error` with its `id`.
+3. Pick the latest matching error and call `get_error` with its `errorId`.
 4. Read the redacted message, stack, route and `resolvedTraceId`.
 5. If a trace is present, inspect it with `get_trace` or `get_request`: find the
    failing span, status message, and any database query that failed.
@@ -188,8 +190,8 @@ investigation; the same evidence rules apply.
 
 1. `get_project_summary` for baseline latency and the slow threshold.
 2. `find_slow_requests` with a threshold appropriate to the question
-   (default 500 ms), then `list_requests` with `sort: "slowest"` if you need a
-   broader set.
+   (requests at or above the threshold, default 500 ms), then `list_requests`
+   with `sort: "slowest"` if you need a broader set.
 3. Call `get_request` for the slowest relevant trace.
 4. Break down the timeline: total duration, longest spans, route/render spans,
    fetch spans, and database queries inside the request.
