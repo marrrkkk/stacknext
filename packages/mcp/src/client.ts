@@ -1,3 +1,4 @@
+import { DEFAULT_TRANSPORT_TIMEOUT_MS } from '@stacknext/core'
 import type {
   CaseView,
   DatabaseFilters,
@@ -106,7 +107,7 @@ export class StackNextApiClient {
     }
     this.baseUrl = options.baseUrl.replace(/\/+$/, '')
     this.token = options.token
-    this.timeoutMs = options.timeoutMs ?? 5_000
+    this.timeoutMs = options.timeoutMs ?? DEFAULT_TRANSPORT_TIMEOUT_MS
     this.attribution = options.attribution ?? {}
   }
 

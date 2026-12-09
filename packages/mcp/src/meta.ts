@@ -2,7 +2,7 @@ import type { HealthResponse } from '@stacknext/core'
 import type { StackNextApiClient } from './client.js'
 import type { ToolMeta } from './schemas.js'
 
-export function isoTime(value: number | null | undefined): string | null {
+function isoTime(value: number | null | undefined): string | null {
   return typeof value === 'number' && Number.isFinite(value)
     ? new Date(value).toISOString()
     : null
@@ -25,7 +25,7 @@ export interface CoverageMeta {
   requestsInSample: number
 }
 
-export interface MetaOptions {
+interface MetaOptions {
   tool: string
   snapshot?: boolean
   health: HealthResponse | null

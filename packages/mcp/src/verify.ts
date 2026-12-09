@@ -58,7 +58,10 @@ export async function verifyMcpServer(options: {
     const api = new StackNextApiClient({
       baseUrl: options.baseUrl,
       token: options.token,
-      ...(options.timeoutMs ? { timeoutMs: options.timeoutMs } : {}),
+      // The self-check performs an in-process handshake plus a project summary
+      // read. A generous default keeps `doctor` reliable on a loaded machine;
+      // ordinary tool calls still use the client's shorter default timeout.
+      timeoutMs: options.timeoutMs ?? 15_000,
     })
     server = createStackNextMcpServer(api)
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
