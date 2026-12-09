@@ -118,6 +118,27 @@ These are review gates, not suggestions.
   `apps/www/content/changelog.generated.ts`, `packages/cli/skills/` or build
   output. Edit the canonical source and run the documented sync command.
 
+## Agent skills (.agents/)
+
+Project contributor skills live in [`.agents/`](.agents/README.md), next to
+the shared rulebook in [`.agents/rules/conventions.md`](.agents/rules/conventions.md)
+(hard-rule distillation, commit/PR format, size limits, verification gate):
+
+- [`reviewer`](.agents/skills/reviewer/SKILL.md) — review a diff, branch or
+  PR against the conventions above (read-only; findings with file:line
+  evidence and a PASS/REQUEST CHANGES verdict). Use before opening a PR or
+  when asked to audit changes.
+- [`create-pr`](.agents/skills/create-pr/SKILL.md) — small, focused commits
+  and one focused PR per change, with a Conventional Commits title (the
+  squash commit the release planner parses), a filled PR template, and the
+  verification gate run and reported honestly. No giant commits, no giant
+  mixed-concern PRs.
+
+The product skill for StackNext *users* is separate and canonical in
+[`skills/stacknext-debugging`](skills/stacknext-debugging/SKILL.md); it is
+installed into a consumer project with `stacknext skill install` and copied
+into the CLI archive at pack time. Never hand-edit generated copies of it.
+
 ## Workflow
 
 1. Read this file, relevant docs and canonical package docs, then inspect the
