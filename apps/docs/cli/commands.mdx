@@ -142,7 +142,7 @@ A successful child with incomplete telemetry exits `3`. See
 
 | Command | Options | Purpose |
 | --- | --- | --- |
-| `runs list` | `--limit`, `--offset`, `--json` | List live and saved runs |
+| `runs list` | `--limit`, `--offset`, `--json` | List saved runs |
 | `runs show <run-id>` | `--json` | Show one run and its samples |
 
 ### `stacknext baseline`
@@ -178,6 +178,22 @@ stacknext compare <baseline-id> <candidate-run-id>
 | `--no-save` | Do not persist the comparison |
 
 Comparisons are report-only by default. `inconclusive` is not a pass.
+
+### `stacknext check`
+
+Turn two captured runs into a plain before/after verdict: `verified`, `failed`
+or `inconclusive`, with query-count and latency deltas. It reuses the
+deterministic comparison engine and is report-only unless
+`--fail-on regression|inconclusive|any` is set. Inconclusive is never a pass.
+
+| Option | Meaning |
+| --- | --- |
+| `--json` | Machine-readable verdict and comparison |
+| `--no-save` | Do not persist the comparison record |
+| `--fail-on <status>` | Exit 1 when the comparison matches |
+| `--min-samples <n>` | Minimum verified samples per side |
+| `--duration-regression-pct <n>` | Duration regression percent threshold |
+| `--count-regression-min <n>` | Minimum count increase |
 
 ## Snapshots
 
@@ -222,8 +238,11 @@ local edits. Without `--yes` it only prints the plan. See
 ### `stacknext case`
 
 Create and extend local, append-only investigation cases under
-`.stacknext/cases`. Every command appends one event; no file is rewritten or
-truncated. Titles and notes are length-capped and redacted. Directories are
+`.stacknext/cases`. Write commands append events and never rewrite or
+truncate a file (`case add` with `--note` appends two events, one for the
+evidence and one for the note; the read-only `list`, `show` and `report`
+commands append none). Titles and notes are length-capped and redacted.
+Directories are
 `0700` and event files `0600`, with caps of 200 cases, 500 events per case and
 100 evidence ids per case. Cases are never uploaded or auto-deleted.
 
@@ -235,6 +254,7 @@ truncated. Titles and notes are length-capped and redacted. Directories are
 | `case close <id>` | `--status verified\|refuted\|abandoned`, `--session <id>`, `--json` | Append a terminal status |
 | `case list` | `--json` | List cases newest first |
 | `case show <id>` | `--json` | Show one folded case view |
+| `case report <id>` | `--json` | Render a reviewable report of the evidence an agent read, the conclusion it reached and whether a deterministic verification supported it |
 
 Evidence kinds are `trace`, `error`, `diagnostic`, `comparison` and `snapshot`.
 The collector reads cases at `GET /api/cases` and `GET /api/cases/:id`; MCP adds
@@ -263,16 +283,36 @@ stacknext verify --case <case-id> --json
 | `--max-queries <n>` / `--max-duration <ms>` | The bound to check; exactly one with `--route` |
 | `--diagnostic <id>` | Finding id (`diag-xxxxxxxx-xxxxxxxx`) |
 | `--expect-status <code\|status>` | HTTP status for `--trace`, rule status for `--diagnostic` |
-| `--case <id>` | Re-run the claim saved on a case and append one verification event |
+| `--case <id>` | With a claim option, save that claim and append its result; alone, re-run the claim saved on a case and append one verification event |
 | `--json` | Machine-readable result |
 
 The result contains `claim`, `result`, `checks` (`predicate`, `expected`,
 `observed`, `passed`, `evidence`), `revision` and `sampleSize`. At most 20
-matching requests are sampled, newest first. `verified` correlation, null query
-durations and missing evidence make a check `unverifiable`. Exit codes are `0`
+matching requests are sampled, newest first. Missing or ambiguous correlation,
+null query durations and missing evidence make a check `unverifiable`. Exit codes are `0`
 supported, `1` contradicted and `2` unverifiable. Invalid arguments and
 collector failures exit `1` with an error message. See
 [agent workflows](/ai-agents/workflows).
+
+### `stacknext demo`
+
+Start a dedicated loopback collector seeded with a bounded, synthetic sample
+so the dashboard is populated on first run. The data is labelled "StackNext
+demo", fully redacted, and lives only in that ephemeral collector's memory —
+it is never written into a live project's `.stacknext` records. `--port <n>`
+selects the port (`0` picks a free one); `--quiet` suppresses startup output.
+
+### `stacknext pin`
+
+Pin a trace so its records survive the retention window and capacity
+eviction. The registry is capped at 50 traces; pinning is additive metadata
+on reads and never changes captured fields.
+
+| Subcommand | Meaning |
+| --- | --- |
+| `pin add <trace-id>` | Pin a 32-character trace id |
+| `pin remove <trace-id>` | Unpin a trace id |
+| `pin list` | Show the pinned count and limit |
 
 ## Exit codes
 
@@ -280,13 +320,14 @@ collector failures exit `1` with an error message. See
 | --- | --- |
 | `0` | Command succeeded; `verify` result is `supported` |
 | `1` | Command failed, `doctor` found a failing check, or `--fail-on` matched; `verify` result is `contradicted` |
-| `2` | `verify` result is `unverifiable` or verification errored |
+| `2` | `verify` result is `unverifiable` |
 | `3` | `capture`'s child succeeded but the saved run is not `completed` |
 | `130` | `capture` or `dev` received SIGINT |
 | `143` | `capture` or `dev` received SIGTERM |
 
 `capture` preserves the child command's exit code. Invalid ids and invalid
-configuration fail before storage is read or network calls are made.
+configuration generally fail before storage is read or network calls are made;
+`verify` fetches collector health before validating its predicate arguments.
 
 ## Related
 

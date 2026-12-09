@@ -72,7 +72,7 @@ This runs both sync scripts in `--check` mode and then validates:
   duplicate entries, redirects and redirect heading anchors;
 - every relative and website-root Markdown/MDX link in the repository;
 - heading anchors for local links;
-- absolute `https://stack-next.mintlify.site` URLs against navigation,
+- absolute `https://docs.stacknext.space` URLs against navigation,
   configured redirects and their heading anchors;
 - package `files` fields and required package docs;
 - the CLI package index and `PACKAGE_DOCS` slug list;

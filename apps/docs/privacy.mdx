@@ -84,7 +84,11 @@ not automatically expose raw data through the other.
   never included, so values passed as `?`/`$1` parameters cannot leak.
 - **Errors**: messages and stacks pass through the same text redaction. Query
   strings in stack URLs are removed. Next.js error context is bounded and
-  redacted before storage.
+  redacted before storage. An optional `diagnostics.sourceHints` setting may
+  derive a project-relative `file:line` from an already-captured stack for the
+  diagnostic detail view. It is **off by default** and adds no new captured
+  field: absolute paths, home directories and machine identifiers fail closed
+  so no username or local path is exposed.
 - **Resource attributes**: only a small allowlist is retained (service name,
   version, namespace, SDK metadata, runtime, Next.js version and environment).
 
@@ -193,7 +197,7 @@ queued and flushed asynchronously.
 | Bound | Default |
 | --- | --- |
 | App transport queue | 5,000 events total |
-| Transport batch | 250 items every 250 ms |
+| Transport batch | 250 spans, 25 errors and 100 queries per type every 250 ms (subject to the byte cap) |
 | Ingest request body | 2 MiB |
 | Spans per ingest envelope | 500 |
 | Errors per ingest envelope | 25 |

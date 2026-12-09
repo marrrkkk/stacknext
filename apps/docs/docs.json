@@ -266,12 +266,12 @@
   "seo": {
     "indexing": "navigable",
     "metatags": {
-      "canonical": "https://stack-next.mintlify.site"
+      "canonical": "https://docs.stacknext.space"
     },
     "organization": {
       "name": "StackNext",
-      "url": "https://stack-next.mintlify.site",
-      "logo": "https://stack-next.mintlify.site/images/logo-black.svg",
+      "url": "https://docs.stacknext.space",
+      "logo": "https://docs.stacknext.space/images/logo-black.svg",
       "sameAs": ["https://github.com/marrrkkk/stacknext"]
     }
   },

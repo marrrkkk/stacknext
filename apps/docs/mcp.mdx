@@ -121,6 +121,20 @@ The server provides twenty-three read-only tools and five prompts:
 - test runs, baselines and comparisons;
 - saved snapshots and snapshot traces.
 
+The investigation brief also returns an additive ranked `brief` — findings
+deduplicated and ordered by severity, evidence status and recency, each with a
+`nextLook` pointer. The same aggregation appears in `stacknext diagnose` and the
+dashboard overview, so an agent and a human see the same "what to look at
+first" list. It is not a score.
+
+Next.js 16+ also exposes its own DevTools MCP endpoint at `/_next/mcp` for
+framework-reported errors, routes and logs. StackNext complements it rather
+than replacing it: use Vercel's `next-devtools-mcp` for framework state and
+StackNext for correlated server spans, query evidence, deterministic findings
+and regression verdicts. StackNext does not read or ingest the framework
+endpoint; the two tools are used side by side. When you compare their output,
+keep the source clear — framework-reported data is not StackNext capture.
+
 All tools are annotated `readOnlyHint: true`, `destructiveHint: false`,
 `idempotentHint: true` and `openWorldHint: false`.
 
@@ -170,8 +184,9 @@ Once connected, ask your agent:
   still require the token or session cookie, header text is capped and stripped,
   and no machine or user identity is sent. `stacknext mcp --check` sends none.
   Set `agents.audit: false` in `stacknext.config.json` to disable the audit.
-  It can still contain routes, error text, SQL fragments, span attribute values,
-  timings, scenario file paths and environment facts.
+  The audit record itself stores only session/client/tool attribution, pathname,
+  sorted filter-key names, extracted evidence ids, status and timing; routes, error
+  text, SQL fragments and other telemetry appear in tool results, not in the audit.
 - Regression and snapshot tools only read records in the collector's configured
   project directory. They cannot write, delete or replay anything.
 - Do not wrap StackNext in a remote MCP transport or proxy. The server is meant

@@ -26,8 +26,9 @@ await withStackNextAction('action/create-task', () => createTask(input))
 
 The helpers use the OpenTelemetry API and the provider registered by
 `registerStackNext()`; they do not create a second SDK, exporter or collector
-connection. If StackNext is inert (no token or collector URL), the helpers are
-effectively no-ops through the OpenTelemetry no-op provider.
+connection. With no OpenTelemetry provider registered they are no-ops; if
+another provider is already registered they create spans through that provider
+instead, because StackNext yields to it rather than installing a second SDK.
 
 ## Signatures
 
@@ -292,8 +293,8 @@ retained. The sanitizer:
 - replaces header/cookie/authorization/password/token/secret-shaped keys;
 - removes query strings and fragments from URL-like strings;
 - passes strings through text redaction and length caps;
-- drops nested objects and unsupported types rather than serializing them
-  blindly.
+- drops nested objects rather than serializing them blindly; function and
+  symbol values are converted to strings and retained.
 
 Redaction is pattern-based. Prefer booleans, counts, enum values and route
 templates over user data. Never pass form fields, request bodies, cookies,

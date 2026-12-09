@@ -15,8 +15,8 @@ Diagnostics never call a model, run SQL, read source files or change your code.
 | Rule | Category | What it observes | Status |
 | --- | --- | --- | --- |
 | `n-plus-one-queries` | `database` | The same normalized SQL shape repeated within one trace, aggregated by canonical route across traces | `possible` |
-| `slow-request` | `performance` | Requests above `slowRequestMs`, grouped by method and route | `observed` |
-| `slow-span` | `performance` | A non-root span whose self time crosses its category threshold | `observed` |
+| `slow-request` | `performance` | Requests at or above `slowRequestMs`, grouped by method and route | `observed` |
+| `slow-span` | `performance` | A non-root span whose self time crosses its category threshold, suppressed when the enclosing request already reaches `slowRequestMs` | `observed` |
 | `repeated-external-http` | `http` | The same normalized external endpoint called repeatedly in one trace, aggregated by route | `possible` |
 | `error-fingerprint` | `errors` | Single or repeated errors grouped by canonical route and normalized signature | `observed` |
 | `server-error-response` | `errors` | A 5xx request root without a correlated non-control-flow error | `observed` |

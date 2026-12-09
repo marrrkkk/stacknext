@@ -21,7 +21,7 @@ pnpm add -D @stacknext/playwright @playwright/test
 pnpm exec playwright install
 ```
 
-The fixture requires `@playwright/test` 1.40 or newer and Node.js 20.9 or newer.
+The fixture requires `@playwright/test` >=1.40.0 <2 and Node.js 20.9 or newer.
 Use the same Playwright version for the app and the fixture.
 
 ## Configure Playwright
@@ -167,9 +167,10 @@ A matching trace id alone is not accepted. There is no time-window guess, no
 parented to the injected span is incomplete, not verified.
 </Warning>
 
-A document request made by the test is always submitted, even when its trace is
-missing, so missing document telemetry makes the sample incomplete. Optional
-fetch and XHR traces are included only when the collector finds them.
+Document requests made by the test are submitted first, up to a cap of 20
+submitted references, even when a trace is missing, so missing document
+telemetry makes the sample incomplete. Optional fetch and XHR traces are
+included only when the collector finds them.
 
 ## Environment variables
 
@@ -225,7 +226,7 @@ Recommended:
 
 | Symptom | Likely cause | Check |
 | --- | --- | --- |
-| `no-request-trace-recorded` | The test made no document/fetch/XHR request to the app, or the fixture was not installed | Use the fixture `test`; navigate to the app |
+| `no-request-trace-recorded` | The test made no document/fetch/XHR request to the app | Use the fixture `test`; navigate to the app |
 | `trace-not-found` | The collector never received the trace, or retention dropped it | Confirm the app uses the same collector URL/token; check `/api/health` drops |
 | `injected-parent-not-found` | The app or proxy stripped `traceparent`, StackNext is not registered, or another OTel provider owns the trace root | Run `stacknext doctor`; confirm `instrumentation.ts`; check for a competing APM |
 | `no-verified-traces` | The trace exists but no server span uses the injected parent | Inspect the trace in the dashboard and the Next.js/StackNext version |

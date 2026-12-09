@@ -80,7 +80,7 @@ smoke tests.
   example app uses `4402`.
 - Stop `stacknext dev` with SIGINT or SIGTERM so it removes
   `.stacknext/run.json`. Then check for orphaned `next dev` processes on ports
-  4400–4425.
+  4400–4424.
 - Never delete `.stacknext/run.json` while the process is running; it holds the
   short-lived bearer token.
 

@@ -58,7 +58,7 @@ missing. The file is optional: a project without it uses the defaults.
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `projectName` | App package name | Project name reported to the collector |
-| `dashboard.port` | `4400` | Preferred loopback dashboard port. StackNext tries the next 25 ports if it is busy |
+| `dashboard.port` | `4400` | Preferred loopback dashboard port. If it is busy, StackNext tries the next 24 ports (25 attempts in total, 4400–4424 by default) |
 | `collector.maxSpans` | `5000` | In-memory span capacity. Error and query buffers are derived from it |
 | `collector.retentionMs` | `600000` | How long received telemetry stays in memory (10 minutes) |
 | `instrumentation.verbose` | `false` | Enables the documented `NEXT_OTEL_VERBOSE=1` Next.js span set |
@@ -81,6 +81,8 @@ missing. The file is optional: a project without it uses the defaults.
 | `diagnostics.errorGrouping` | `true` | Enables error fingerprint grouping |
 | `diagnostics.errorGroupMin` | `2` | Occurrence count used to label an error finding as repeated. A single observed error is still reported |
 | `diagnostics.maxFindings` | `100` | Hard cap on findings in one report (10–1,000) |
+| `diagnostics.sourceHints` | `false` | Opt-in derivation of a redacted project-relative `file:line` from already-captured error stacks. Off by default; absolute paths and machine identifiers fail closed. Adds no new captured field |
+| `diagnostics.autoPin` | `false` | Opt-in: pin the traces behind error, slow-request and N+1 findings so they survive the retention window. Bounded by the store pin cap |
 | `slowRequestMs` | `500` | Threshold used by the dashboard, CLI and MCP slow-request views |
 | `snapshots.autoOnExit` | `true` | Save a snapshot when `stacknext dev` exits gracefully and the sample has data |
 | `snapshots.autoOnError` | `true` | Save a snapshot on the first error, with a 60-second cooldown |
@@ -111,6 +113,8 @@ at startup.
 | `STACKNEXT_CAPTURE_FETCH` | `0` or `1` for fetch span capture |
 | `STACKNEXT_CAPTURE_ERRORS` | `0` or `1` for the error hook |
 | `STACKNEXT_DEBUG` | Collector transport debug logging |
+| `STACKNEXT_SERVICE_NAME` | Service name reported for the app's spans |
+| `STACKNEXT_NEXT_VERSION` | Detected Next.js version, when one is found |
 | `NEXT_OTEL_VERBOSE` | Documented Next.js verbose span switch |
 
 An explicit inherited `NEXT_OTEL_VERBOSE` wins over

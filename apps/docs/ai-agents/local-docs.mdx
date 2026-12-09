@@ -21,8 +21,10 @@ installed at the workspace root rather than in the app's `node_modules`.
 ```
 
 `packages.md` lists every documented package, its version, whether it is public
-or internal, its role and the relative path to its docs. The paths are written
-as code because optional packages may be absent.
+or internal, its role and where its docs live: a relative path for packages in
+this repository, or `@stacknext/<package>/docs/index.md (resolve from CLI)` for
+the bundled CLI-dependency packages. The paths are written as code because
+optional packages may be absent.
 
 ## Read only what is installed
 
