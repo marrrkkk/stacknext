@@ -1,8 +1,8 @@
 # @stacknext/www
 
 The StackNext website: the landing page plus `/privacy`, `/license`,
-`/changelog` and `/limitations`. Private Next.js App Router app, dark-only,
-with no client-side requests to third parties.
+`/changelog` and `/limitations`. Private Next.js App Router app with a
+dark/light theme control and no client-side requests to third parties.
 
 ```bash
 pnpm --filter @stacknext/www dev
@@ -11,6 +11,12 @@ pnpm --filter @stacknext/www start
 ```
 
 The dev server uses `http://127.0.0.1:4403`.
+
+Design direction (tokens, typography, components, dark-mode rules) lives in
+[DESIGN.md](DESIGN.md); contributor rules live in [AGENTS.md](AGENTS.md).
+Page styles are Tailwind utilities in the components, with the ported
+gofunc/mock stylesheets split by concern under `app/styles/` and imported
+by the `app/landing.css` barrel (see DESIGN.md for the module map).
 
 ## Changelog data
 

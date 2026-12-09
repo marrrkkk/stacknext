@@ -1,11 +1,24 @@
 import type { Metadata, Viewport } from 'next'
-import { GeistSans } from 'geist/font/sans'
-import { GeistMono } from 'geist/font/mono'
-import { GeistPixel } from 'geist/font/pixel/variable'
+import localFont from 'next/font/local'
+
+const Inter = localFont({
+  src: './assets/inter-latin-standard-normal.woff2',
+  variable: '--font-inter',
+  weight: '100 900',
+  display: 'swap',
+})
+
+const JetBrainsMono = localFont({
+  src: './assets/jetbrains-mono-latin-wght-normal.woff2',
+  variable: '--font-jetbrains',
+  weight: '100 800',
+  display: 'swap',
+})
 import { HOME_TITLE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/content/metadata'
 import { siteJsonLd } from '@/content/structured-data'
 import { JsonLd } from '@/components/json-ld'
 import './globals.css'
+import './landing.css'
 
 export const metadata: Metadata = {
   // Set NEXT_PUBLIC_SITE_URL to the deployed origin to resolve absolute
@@ -46,15 +59,29 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#000000',
-  colorScheme: 'dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fafafa' },
+    { media: '(prefers-color-scheme: dark)', color: '#0f0f0f' },
+  ],
+  colorScheme: 'light dark',
   width: 'device-width',
   initialScale: 1,
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }): React.ReactElement {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} ${GeistPixel.variable}`}>
+    <html
+      lang="en"
+      className={`m-enter ${Inter.variable} ${JetBrainsMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem('stacknext-site-theme');document.documentElement.dataset.theme=(t==='light'||t==='dark')?t:'dark'}catch(e){document.documentElement.dataset.theme='dark'}`,
+          }}
+        />
+      </head>
       <body>
         <JsonLd data={siteJsonLd()} />
         {children}
