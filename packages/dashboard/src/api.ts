@@ -36,7 +36,7 @@ import type {
 } from '@stacknext/regression'
 import { queryShapeId } from './sql'
 
-export class ApiError extends Error {
+class ApiError extends Error {
   readonly status: number
 
   constructor(message: string, status: number) {
@@ -53,7 +53,7 @@ export interface ConfigResponse {
   limitations: string[]
 }
 
-export interface RequestQuery {
+interface RequestQuery {
   limit?: number
   offset?: number
   q?: string
@@ -65,7 +65,7 @@ export interface RequestQuery {
   sort?: 'recent' | 'oldest' | 'slowest'
 }
 
-export interface ErrorQuery {
+interface ErrorQuery {
   limit?: number
   offset?: number
   q?: string
@@ -73,7 +73,7 @@ export interface ErrorQuery {
   name?: string
 }
 
-export interface DatabaseQuery {
+interface DatabaseQuery {
   limit?: number
   offset?: number
   q?: string
@@ -82,7 +82,7 @@ export interface DatabaseQuery {
   databaseSystem?: string
 }
 
-export interface DatabaseShapeData {
+interface DatabaseShapeData {
   shapeId: string
   items: DatabaseQueryListItem[]
   /** Queries returned by the collector across every scanned page. */
@@ -100,7 +100,7 @@ export interface ComparisonMetricRef {
   metric: RegressionMetric
 }
 
-export interface DiagnosticQuery {
+interface DiagnosticQuery {
   limit?: number
   offset?: number
   q?: string

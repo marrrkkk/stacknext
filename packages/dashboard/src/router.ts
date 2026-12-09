@@ -9,7 +9,7 @@ function decodeSegment(value: string): string {
   }
 }
 
-export interface RouterState {
+interface RouterState {
   path: string
   navigate: (to: string, replace?: boolean) => void
 }
@@ -38,7 +38,7 @@ export function useRouter(): RouterState {
   }
 }
 
-export interface RouteMatch {
+interface RouteMatch {
   page:
     | 'overview'
     | 'traces'

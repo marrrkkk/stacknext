@@ -34,6 +34,7 @@ import {
   sqlPreview,
 } from '../format'
 import { snapshotSourceLabel, snapshotSourceTone, snapshotWindowLabel } from './SnapshotsPage'
+import { SnapshotDiffCard } from '../components/SnapshotDiffCard'
 
 export function SnapshotDetailPage({
   snapshotId,
@@ -221,6 +222,7 @@ export function SnapshotDetailPage({
 
       <div className="layout">
         <div className="layout__main">
+          {state.data ? <SnapshotDiffCard current={state.data} /> : null}
           <Card
             title="Traces"
             subtitle="The first traces stored in this snapshot. Open one for the full read-only timeline."

@@ -74,7 +74,7 @@ export function SettingsGroup({
   )
 }
 
-export function SourceChip({ children }: { children: ReactNode }): React.ReactElement {
+function SourceChip({ children }: { children: ReactNode }): React.ReactElement {
   return <Badge tone="muted">{children}</Badge>
 }
 
@@ -189,7 +189,7 @@ export function CopyText({
   )
 }
 
-export interface CheckItem {
+interface CheckItem {
   tone: 'good' | 'warn'
   text: ReactNode
 }
@@ -291,7 +291,7 @@ export function SettingsDisclosure({
   )
 }
 
-export interface RailNavItem {
+interface RailNavItem {
   id: string
   label: string
 }

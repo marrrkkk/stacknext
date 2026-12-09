@@ -10,6 +10,7 @@ import {
   type DiagnosticStatus,
 } from '@stacknext/core'
 import { api } from '../api'
+import { actionHref, actionLabel } from '../findingLinks'
 import { useAsync, useDebounced } from '../hooks'
 import {
   Badge,
@@ -181,6 +182,15 @@ function FindingRow({
 
       {open && (
         <div className="finding-row__details" id={panelId}>
+          {finding.action ? (
+            <button
+              type="button"
+              className="button button--secondary button--small finding-row__next-look"
+              onClick={() => onNavigate(actionHref(finding.action, finding.id))}
+            >
+              {actionLabel(finding.action)} <Icon name="arrow-right" size={13} />
+            </button>
+          ) : null}
           <div className="finding-evidence">
             <span className="finding-evidence__label">
               {hasTraceOccurrences

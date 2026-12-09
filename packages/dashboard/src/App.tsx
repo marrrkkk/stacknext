@@ -11,15 +11,28 @@ import {
 } from 'react'
 import type { ErrorListResponse, HealthResponse } from '@stacknext/core'
 import { api } from './api'
-import { useAsync, useLiveTelemetry, useTheme, type Theme } from './hooks'
-import { legacyRedirect, matchRoute } from './router'
-import { BrandMark } from './components/BrandMark'
-import { Icon, type IconName } from './components/Icon'
+import { useAsync, useLiveTelemetry, useTheme } from './hooks'
+import { matchRoute } from './router'
 import { TooltipLayer } from './components/TooltipLayer'
-import { Banner, cx, Kbd, PageChromeContext, shortcutLabel, StatusDot } from './components/ui'
-import { formatDuration, formatNumber, formatRelative } from './format'
+import { Banner, cx, PageChromeContext } from './components/ui'
 import { captureStatus } from './captureStatus'
-import { SampleStatus } from './components/SampleStatus'
+import { NotFound, RouteFallback, TopBar } from './app/chrome'
+import {
+  ZERO_REFRESH_KEYS,
+  isLiveListPath,
+  isLiveRowTarget,
+  type LiveRefreshKeys,
+} from './app/live-refresh'
+import { isRegressionPath, nextTheme } from './app/nav'
+import { initialPath, isTraceList, normalizePath } from './app/routing'
+import { Sidebar } from './app/Sidebar'
+import {
+  getSeenErrorMarker,
+  isNewerErrorMarker,
+  persistSeenErrorMarker,
+  subscribeSeenErrorMarker,
+  type ErrorMarker,
+} from './app/seen-errors'
 
 const OverviewPage = lazy(() =>
   import('./pages/OverviewPage').then((module) => ({ default: module.OverviewPage })),
@@ -103,347 +116,6 @@ const CommandPalette = lazy(() =>
   })),
 )
 
-function RouteFallback(): React.ReactElement {
-  return (
-    <div className="route-fallback" aria-busy="true">
-      <span className="skeleton route-fallback__title" />
-      <span className="skeleton route-fallback__card" />
-      <span className="skeleton route-fallback__card" />
-      <span className="sr-only">Loading page</span>
-    </div>
-  )
-}
-
-interface LiveRefreshKeys {
-  telemetry: number
-  spans: number
-  errors: number
-  queries: number
-}
-
-const ZERO_REFRESH_KEYS: LiveRefreshKeys = {
-  telemetry: 0,
-  spans: 0,
-  errors: 0,
-  queries: 0,
-}
-
-/** List pages re-render the most rows per tick, so they refresh half as often. */
-function isLiveListPath(path: string): boolean {
-  const pathname = path.split(/[?#]/)[0] ?? '/'
-  return /(^|\/)(traces|database)$/.test(pathname)
-}
-
-function isLiveRowTarget(target: EventTarget | null): boolean {
-  return (
-    target instanceof Element &&
-    Boolean(
-      target.closest(
-        '.table tbody tr, .timeline__row, .latency-chart__item, .list-row, .coverage-table tbody tr',
-      ),
-    )
-  )
-}
-
-interface NavItem {
-  label: string
-  path: string
-  icon: IconName
-  match: (path: string) => boolean
-}
-
-interface NavGroup {
-  id: string
-  label: string
-  items: NavItem[]
-  collapsible?: boolean
-}
-
-const REGRESSION_PATHS = ['/runs', '/baselines', '/comparisons']
-
-function isRegressionPath(path: string): boolean {
-  return REGRESSION_PATHS.some(
-    (prefix) => path === prefix || path.startsWith(`${prefix}/`) || path.startsWith(`${prefix}?`),
-  )
-}
-
-function isRequestsView(path: string): boolean {
-  return path.startsWith('/traces') && path.includes('view=requests')
-}
-
-const NAV_GROUPS: NavGroup[] = [
-  {
-    id: 'debug',
-    label: 'Debug',
-    items: [
-      {
-        label: 'Overview',
-        path: '/',
-        icon: 'overview',
-        match: (path) => {
-          const pathname = path.split(/[?#]/)[0] ?? '/'
-          return pathname === '/' || pathname === ''
-        },
-      },
-      {
-        label: 'Requests',
-        path: '/traces?view=requests',
-        icon: 'requests',
-        match: isRequestsView,
-      },
-      {
-        label: 'Traces',
-        path: '/traces',
-        icon: 'traces',
-        match: (path) => path.startsWith('/traces') && !isRequestsView(path),
-      },
-      {
-        label: 'Database',
-        path: '/database',
-        icon: 'database',
-        match: (path) => path.startsWith('/database'),
-      },
-      {
-        label: 'Errors',
-        path: '/errors',
-        icon: 'errors',
-        match: (path) => path.startsWith('/errors'),
-      },
-    ],
-  },
-  {
-    id: 'evidence',
-    label: 'Evidence',
-    items: [
-      {
-        label: 'Diagnostics',
-        path: '/diagnostics',
-        icon: 'pulse',
-        match: (path) => path.startsWith('/diagnostics'),
-      },
-      {
-        label: 'Snapshots',
-        path: '/snapshots',
-        icon: 'layers',
-        match: (path) => path.startsWith('/snapshots'),
-      },
-    ],
-  },
-  {
-    id: 'regression',
-    label: 'Regression',
-    collapsible: true,
-    items: [
-      {
-        label: 'Test runs',
-        path: '/runs',
-        icon: 'terminal',
-        match: (path) => path.startsWith('/runs'),
-      },
-      {
-        label: 'Baselines',
-        path: '/baselines',
-        icon: 'flag',
-        match: (path) => path.startsWith('/baselines'),
-      },
-      {
-        label: 'Comparisons',
-        path: '/comparisons',
-        icon: 'compare',
-        match: (path) => path.startsWith('/comparisons'),
-      },
-    ],
-  },
-  {
-    id: 'agents-nav',
-    label: 'Agents',
-    items: [
-      {
-        label: 'Agent activity',
-        path: '/agents',
-        icon: 'terminal',
-        match: (path) => path.startsWith('/agents'),
-      },
-      {
-        label: 'Cases',
-        path: '/cases',
-        icon: 'compare',
-        match: (path) => path.startsWith('/cases'),
-      },
-    ],
-  },
-  {
-    id: 'configure',
-    label: 'Configure',
-    items: [
-      {
-        label: 'Settings',
-        path: '/settings',
-        icon: 'settings',
-        match: (path) => path.startsWith('/settings'),
-      },
-      {
-        label: 'MCP server',
-        path: '/mcp',
-        icon: 'terminal',
-        match: (path) => path.startsWith('/mcp'),
-      },
-    ],
-  },
-]
-
-const THEME_ICON: Record<Theme, IconName> = {
-  dark: 'moon',
-  light: 'sun',
-  system: 'monitor',
-}
-
-function nextTheme(theme: Theme): Theme {
-  return theme === 'dark' ? 'light' : theme === 'light' ? 'system' : 'dark'
-}
-
-interface ErrorMarker {
-  id: string
-  timestamp: number
-}
-
-const SEEN_ERRORS_KEY = 'stacknext-errors-seen'
-const seenErrorListeners = new Set<() => void>()
-let seenErrorRaw: string | null | undefined
-let seenErrorSnapshot: ErrorMarker | null = null
-
-function parseSeenErrorMarker(raw: string | null): ErrorMarker | null {
-  if (!raw) return null
-  try {
-    const parsed = JSON.parse(raw) as Partial<ErrorMarker> | null
-    if (
-      parsed &&
-      typeof parsed.id === 'string' &&
-      typeof parsed.timestamp === 'number' &&
-      Number.isFinite(parsed.timestamp)
-    ) {
-      return { id: parsed.id, timestamp: parsed.timestamp }
-    }
-  } catch {
-    // Ignore unreadable local state and start without a marker.
-  }
-  return null
-}
-
-function getSeenErrorMarker(): ErrorMarker | null {
-  let raw: string | null = null
-  try {
-    raw = window.localStorage.getItem(SEEN_ERRORS_KEY)
-  } catch {
-    raw = null
-  }
-  if (raw !== seenErrorRaw) {
-    seenErrorRaw = raw
-    seenErrorSnapshot = parseSeenErrorMarker(raw)
-  }
-  return seenErrorSnapshot
-}
-
-function subscribeSeenErrorMarker(listener: () => void): () => void {
-  seenErrorListeners.add(listener)
-  return () => seenErrorListeners.delete(listener)
-}
-
-function persistSeenErrorMarker(marker: ErrorMarker): void {
-  const serialized = JSON.stringify(marker)
-  try {
-    window.localStorage.setItem(SEEN_ERRORS_KEY, serialized)
-    seenErrorRaw = serialized
-  } catch {
-    seenErrorRaw = null
-  }
-  seenErrorSnapshot = marker
-  for (const listener of seenErrorListeners) listener()
-}
-
-function isNewerErrorMarker(latest: ErrorMarker, seen: ErrorMarker): boolean {
-  return (
-    latest.timestamp > seen.timestamp ||
-    (latest.timestamp === seen.timestamp && latest.id !== seen.id)
-  )
-}
-
-function NotFound({ onNavigate }: { onNavigate: (path: string) => void }): React.ReactElement {
-  return (
-    <div className="not-found">
-      <div className="not-found__code">404</div>
-      <h1>This view does not exist</h1>
-      <p className="muted">
-        The dashboard has Overview, Requests, Traces, Database, Snapshots, Errors,
-        Diagnostics, Agent activity, Test runs, Baselines, Comparisons, Settings and MCP server. Press{' '}
-        <Kbd>{shortcutLabel('K')}</Kbd> to jump to any view.
-      </p>
-      <button
-        type="button"
-        className="button button--primary"
-        onClick={() => onNavigate('/')}
-      >
-        Back to overview
-      </button>
-    </div>
-  )
-}
-
-function ConnectionFooter({ health }: { health: HealthResponse | null }): React.ReactElement {
-  if (!health) {
-    return (
-      <div className="sidebar__connection">
-        <div className="sidebar__row">
-          <span className="sidebar__row-label">
-            <StatusDot status="connecting" />
-            Connecting…
-          </span>
-        </div>
-        <div className="sidebar__row-meta">local collector</div>
-      </div>
-    )
-  }
-  const { connected, inactive, partial, affected } = captureStatus(health.connections)
-  const primary = connected[0]
-  const hasInactive = inactive.length > 0
-  return (
-    <div className="sidebar__connection">
-      <div className="sidebar__row">
-        <span className="sidebar__row-label">
-          <StatusDot status={health.connected && !hasInactive ? 'live' : 'connecting'} />
-          {hasInactive
-            ? `${partial ? 'Partial request capture' : 'Request capture inactive'} · ${affected}`
-            : health.connected
-              ? primary?.serviceName ?? 'App connected'
-              : 'Waiting for app'}
-        </span>
-      </div>
-      <div className="sidebar__row-meta">
-        {primary?.nextVersion ? `Next.js ${primary.nextVersion} · ` : ''}
-        {hasInactive
-          ? 'external OpenTelemetry provider on affected instances'
-          : health.connected
-            ? `${formatNumber(health.counts.spans)} spans · ${formatDuration(health.uptimeMs)} up`
-            : 'make a request to start a trace'}
-      </div>
-    </div>
-  )
-}
-
-function normalizePath(path: string): string {
-  return legacyRedirect(path) ?? path
-}
-
-function isTraceList(path: string): boolean {
-  return matchRoute(path.split('?')[0] ?? '/').page === 'traces'
-}
-
-function initialPath(): string {
-  const current = `${window.location.pathname}${window.location.search}${window.location.hash}`
-  const next = normalizePath(current)
-  if (next !== current) window.history.replaceState({}, '', next)
-  return next
-}
 
 export function App(): React.ReactElement {
   const [path, setPath] = useState(initialPath)
@@ -778,177 +450,27 @@ export function App(): React.ReactElement {
       </a>
 
       <div className="shell">
-        <aside className="sidebar" id="app-sidebar">
-        <div className="sidebar__brand">
-          {sidebarIsCollapsed ? (
-            <button
-              type="button"
-              className="sidebar__expand button button--ghost button--icon button--compact"
-              onClick={expandSidebar}
-              aria-label="Expand sidebar"
-              aria-expanded={false}
-              aria-controls="app-sidebar"
-              title="Expand sidebar"
-              ref={expandButtonRef}
-            >
-              <Icon name="panel-left" size={16} />
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="sidebar__logo"
-              onClick={() => navigate('/')}
-              aria-label="StackNext overview"
-            >
-              <span className="logo-mark">
-                <BrandMark size={20} />
-              </span>
-              <span className="sidebar__brand-text">
-                <span className="sidebar__brand-name">StackNext</span>
-                <span className="sidebar__brand-sub">{projectName}</span>
-              </span>
-            </button>
-          )}
-          <div className="sidebar__brand-actions">
-            <button
-              type="button"
-              className="sidebar__collapse button button--ghost button--icon button--compact"
-              onClick={collapseSidebar}
-              aria-label="Collapse sidebar"
-              aria-expanded={true}
-              aria-controls="app-sidebar"
-              title="Collapse sidebar"
-              ref={collapseButtonRef}
-            >
-              <Icon name="panel-left" size={15} />
-            </button>
-            <button
-              type="button"
-              className="sidebar__close button button--ghost button--icon"
-              onClick={closeSidebar}
-              aria-label="Close navigation"
-              ref={closeButtonRef}
-            >
-              <Icon name="close" size={16} />
-            </button>
-          </div>
-        </div>
-
-        <nav className="sidebar__nav" aria-label="Primary">
-          {NAV_GROUPS.map((group) => {
-            const open = !group.collapsible || sidebarIsCollapsed || regressionOpen
-            const itemsId = `nav-group-${group.id}`
-            return (
-              <div className="nav-group" key={group.id}>
-                {group.collapsible ? (
-                  <button
-                    type="button"
-                    className="nav-group__label nav-group__toggle"
-                    onClick={() => setRegressionOpen((value) => !value)}
-                    aria-expanded={open}
-                    aria-controls={itemsId}
-                    title={sidebarIsCollapsed ? group.label : undefined}
-                  >
-                    <span>{group.label}</span>
-                    <Icon
-                      name={open ? 'chevron-down' : 'chevron-right'}
-                      size={12}
-                    />
-                  </button>
-                ) : (
-                  <div className="nav-group__label" aria-hidden="true">
-                    {group.label}
-                  </div>
-                )}
-                <div className="nav-group__items" id={itemsId}>
-                  {open &&
-                    group.items.map((item) => {
-                      const active = item.match(path)
-                      return (
-                        <button
-                          type="button"
-                          key={item.path}
-                          className={cx('nav-item', active && 'nav-item--active')}
-                          onClick={() => navigate(item.path)}
-                          aria-current={active ? 'page' : undefined}
-                          title={sidebarIsCollapsed ? item.label : undefined}
-                        >
-                          <Icon name={item.icon} size={16} />
-                          <span className="nav-item__label">{item.label}</span>
-                          {item.path === '/errors' && errorCount > 0 && (
-                            <span
-                              className={cx(
-                                'nav-item__count',
-                                unseenErrors && 'nav-item__count--unseen',
-                              )}
-                              title={
-                                unseenErrors
-                                  ? 'New errors since your last visit'
-                                  : `${errorCount} errors`
-                              }
-                            >
-                              {errorCount}
-                            </span>
-                          )}
-                        </button>
-                      )
-                    })}
-                </div>
-              </div>
-            )
-          })}
-        </nav>
-
-        <div className="sidebar__spacer" />
-
-        <div className="sidebar__live">
-          <div className="sidebar__row">
-            <span className="sidebar__row-label">
-              <StatusDot status={live.status} />
-              <span className="sidebar__row-text">
-                {live.status === 'live' ? 'Live' : live.status}
-              </span>
-            </span>
-            {live.lastEventAt && (
-              <span className="sidebar__row-time">{formatRelative(live.lastEventAt)}</span>
-            )}
-          </div>
-          <p className="sidebar__hint">
-            Local SSE feed. Nothing leaves this machine.
-          </p>
-        </div>
-
-        <ConnectionFooter health={pageHealth} />
-
-        <div className="sidebar__footer">
-          <div className="sidebar__footer-row">
-            {pageHealth?.version ? (
-              <span className="mono sidebar__version">v{pageHealth.version}</span>
-            ) : null}
-            <div className="sidebar__footer-actions">
-              <button
-                type="button"
-                className="button button--ghost button--icon button--compact"
-                onClick={cycleTheme}
-                title={`Theme: ${theme}`}
-                aria-label={`Theme: ${theme}. Switch theme`}
-              >
-                <Icon name={THEME_ICON[theme]} size={14} />
-              </button>
-              <a
-                className="button button--ghost button--icon button--compact"
-                href="https://github.com/marrrkkk/stacknext"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="StackNext on GitHub"
-                title="Docs and source"
-              >
-                <Icon name="code" size={14} />
-              </a>
-            </div>
-          </div>
-        </div>
-      </aside>
+        <Sidebar
+        sidebarIsCollapsed={sidebarIsCollapsed}
+        projectName={projectName}
+        path={path}
+        regressionOpen={regressionOpen}
+        onToggleRegression={() => setRegressionOpen((value) => !value)}
+        errorCount={errorCount}
+        unseenErrors={unseenErrors}
+        navigate={navigate}
+        expandSidebar={expandSidebar}
+        collapseSidebar={collapseSidebar}
+        closeSidebar={closeSidebar}
+        expandButtonRef={expandButtonRef}
+        collapseButtonRef={collapseButtonRef}
+        closeButtonRef={closeButtonRef}
+        liveStatus={live.status}
+        lastEventAt={live.lastEventAt}
+        pageHealth={pageHealth}
+        theme={theme}
+        cycleTheme={cycleTheme}
+      />
 
       {sidebarOpen && (
         <button
@@ -960,45 +482,17 @@ export function App(): React.ReactElement {
       )}
 
       <div className="main" inert={sidebarOpen || commandOpen || undefined}>
-        <header className="topbar">
-          <button
-            type="button"
-            className="button button--ghost button--icon topbar__sidebar-toggle"
-            onClick={toggleSidebar}
-            aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
-            aria-expanded={sidebarOpen}
-            aria-controls="app-sidebar"
-            title="Toggle navigation"
-            ref={menuButtonRef}
-          >
-            <Icon name="panel-left" size={16} />
-          </button>
-          <div className="topbar__breadcrumb">
-            <button
-              type="button"
-              className="topbar__project topbar__project--link"
-              onClick={() => navigate('/')}
-              title={`Open ${projectName} overview`}
-            >
-              {projectName}
-            </button>
-            <Icon name="chevron-right" size={14} className="topbar__separator" />
-            <div className="topbar__slot" ref={breadcrumbRef} />
-          </div>
-          <SampleStatus health={pageHealth} onNavigate={navigate} />
-          <button
-            type="button"
-            className="topbar__command"
-            ref={commandTriggerRef}
-            onClick={() => setCommandOpen(true)}
-            aria-label="Search views and actions"
-            title={`Search or jump to (${shortcutLabel('K')})`}
-          >
-            <Icon name="search" size={14} />
-            <span className="topbar__command-label">Search or jump to…</span>
-            <Kbd>{shortcutLabel('K')}</Kbd>
-          </button>
-        </header>
+        <TopBar
+          sidebarOpen={sidebarOpen}
+          onToggleSidebar={toggleSidebar}
+          projectName={projectName}
+          navigate={navigate}
+          pageHealth={pageHealth}
+          menuButtonRef={menuButtonRef}
+          breadcrumbRef={breadcrumbRef}
+          commandTriggerRef={commandTriggerRef}
+          onOpenCommand={() => setCommandOpen(true)}
+        />
         <PageChromeContext.Provider value={chrome}>
           <main className="content" id="main-content" ref={contentRef} tabIndex={-1}>
             {externalCapture.inactive.length > 0 && (

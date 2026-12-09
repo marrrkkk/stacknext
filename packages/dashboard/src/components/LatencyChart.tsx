@@ -30,7 +30,7 @@ function recentRequests(requests: RequestSummary[]): RequestSummary[] {
   return [...requests].sort((a, b) => a.timestamp - b.timestamp).slice(-24)
 }
 
-export interface LatencyStats {
+interface LatencyStats {
   errorCount: number
   slowCount: number
   slowest: number

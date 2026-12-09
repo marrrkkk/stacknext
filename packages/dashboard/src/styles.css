@@ -37,6 +37,7 @@
   --row-h-lg: 40px;
   --row-h-list: 40px;
   --nav-h: 28px;
+  --sidebar-nav-h: 32px;
   --chip-h: 20px;
   --card-header-h: 44px;
   --overview-max: 1440px;
@@ -80,9 +81,9 @@
   --text-secondary: #aeaeae;
   --text-tertiary: #808080;
   --text-quaternary: #5c5c5c;
-  --accent: #a2bcff;
-  --accent-fill: #3b5cf6;
-  --accent-bg: rgb(118 152 253 / 0.14);
+  --accent: #ffffff;
+  --accent-fill: #fafafa;
+  --accent-bg: rgb(255 255 255 / 0.08);
   --shadow-menu: 0 8px 16px 0 rgb(0 0 0 / 0.3), 0 4px 8px 0 rgb(0 0 0 / 0.3),
     0 0 0 0.5px rgb(255 255 255 / 0.16), 0 -0.5px 0 0 rgb(255 255 255 / 0.06);
   --shadow-card: 0 2px 4px 0 rgb(0 0 0 / 0.3), 0 1px 2px 0 rgb(0 0 0 / 0.3),
@@ -106,7 +107,7 @@
   --blue-text: var(--blue);
   --purple-text: var(--purple);
   --gray-text: var(--gray);
-  --selection: rgb(162 188 255 / 0.26);
+  --selection: rgb(255 255 255 / 0.16);
   --surface-0: var(--bg-content);
   --surface-1: var(--bg-card);
   --surface-2: var(--bg-overlay);
@@ -139,9 +140,9 @@
   --text-secondary: #5c5c5c;
   --text-tertiary: #808080;
   --text-quaternary: #aeaeae;
-  --accent: #3250df;
-  --accent-fill: #3b5cf6;
-  --accent-bg: rgb(59 92 246 / 0.1);
+  --accent: #232323;
+  --accent-fill: #232323;
+  --accent-bg: rgb(0 0 0 / 0.06);
   --shadow-menu: 0 8px 16px 0 rgb(0 0 0 / 0.04), 0 4px 8px 0 rgb(0 0 0 / 0.08),
     0 0 0 0.5px rgb(0 0 0 / 0.12);
   --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.06), 0 0 0 0.5px rgb(0 0 0 / 0.1);
@@ -163,7 +164,7 @@
   --blue-text: var(--blue);
   --purple-text: var(--purple);
   --gray-text: var(--gray);
-  --selection: rgb(59 92 246 / 0.18);
+  --selection: rgb(0 0 0 / 0.1);
   --surface-0: var(--bg-content);
   --surface-1: var(--bg-card);
   --surface-2: var(--bg-overlay);
@@ -480,8 +481,8 @@ h4 {
 
 .sidebar__brand-name {
   color: var(--text-primary);
-  font-size: var(--fs-base);
-  line-height: 18px;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: var(--fw-medium);
   letter-spacing: -0.04px;
   white-space: nowrap;
@@ -490,8 +491,8 @@ h4 {
 .sidebar__brand-sub {
   overflow: hidden;
   color: var(--text-tertiary);
-  font-size: var(--fs-small);
-  line-height: 16px;
+  font-size: 13px;
+  line-height: 18px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -534,8 +535,8 @@ h4 {
 .nav-group__label {
   padding: var(--sp-2) var(--sp-2) var(--sp-1);
   color: var(--text-tertiary);
-  font-size: var(--fs-base);
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 18px;
   font-weight: var(--fw-medium);
   letter-spacing: -0.01px;
 }
@@ -564,15 +565,15 @@ h4 {
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
-  height: var(--nav-h);
+  gap: 10px;
+  height: var(--sidebar-nav-h);
   padding: 0 var(--sp-2);
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-secondary);
-  font-size: var(--fs-base);
-  line-height: var(--lh-large);
+  font-size: 14px;
+  line-height: 20px;
   font-weight: var(--fw-normal);
   letter-spacing: -0.04px;
   text-align: left;
@@ -616,14 +617,14 @@ h4 {
   align-items: center;
   gap: var(--sp-1);
   margin-left: auto;
-  min-width: var(--sp-4);
-  height: var(--sp-4);
+  min-width: 18px;
+  height: 18px;
   padding: 0 var(--sp-1);
   border-radius: var(--radius-full);
   background: var(--bg-hover);
   color: var(--text-tertiary);
-  font-size: var(--fs-small);
-  line-height: var(--sp-4);
+  font-size: 13px;
+  line-height: 18px;
   font-weight: var(--fw-medium);
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -657,7 +658,7 @@ h4 {
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-2);
-  min-height: var(--nav-h);
+  min-height: var(--sidebar-nav-h);
 }
 
 .sidebar__row-label {
@@ -667,16 +668,16 @@ h4 {
   min-width: 0;
   overflow: hidden;
   color: var(--text-secondary);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
+  font-size: 13px;
+  line-height: 18px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .sidebar__row-time {
   color: var(--text-tertiary);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
+  font-size: 13px;
+  line-height: 18px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -685,8 +686,8 @@ h4 {
 .sidebar__row-meta {
   margin-top: var(--sp-1);
   color: var(--text-tertiary);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
+  font-size: 13px;
+  line-height: 18px;
 }
 
 .sidebar__footer {
@@ -700,10 +701,10 @@ h4 {
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-2);
-  min-height: var(--nav-h);
+  min-height: var(--sidebar-nav-h);
   color: var(--text-tertiary);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
+  font-size: 13px;
+  line-height: 18px;
 }
 
 .sidebar__footer-actions {
@@ -741,8 +742,8 @@ h4 {
 
   .app--sidebar-collapsed .nav-item {
     justify-content: center;
-    width: var(--nav-h);
-    height: var(--nav-h);
+    width: var(--sidebar-nav-h);
+    height: var(--sidebar-nav-h);
     margin: 0 auto;
     gap: 0;
     padding: 0;
@@ -1164,7 +1165,7 @@ h4 {
   height: var(--nav-h);
   padding: 0 11px;
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--text-secondary);
   font-size: var(--fs-base);
@@ -1190,6 +1191,7 @@ h4 {
 
 .button:active {
   background: var(--bg-selected);
+  transform: scale(0.97);
 }
 
 .button:disabled {
@@ -1200,9 +1202,12 @@ h4 {
 }
 
 .button--primary {
+  border-color: var(--button-contrast-bg);
   background: var(--button-contrast-bg);
   color: var(--button-contrast-text);
-  box-shadow: var(--shadow-card);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    var(--shadow-card);
 }
 
 .button--primary:hover {
@@ -1211,17 +1216,15 @@ h4 {
 }
 
 .button--secondary {
-  border-color: transparent;
-  background: var(--bg-hover);
+  border-color: var(--border-strong);
+  background: var(--bg-raised);
   color: var(--text-primary);
-  box-shadow:
-    0 1px 2px 0 rgb(0 0 0 / 0.2),
-    0 0 0 0.5px var(--border-strong);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.08);
 }
 
 .button--secondary:hover {
   background: var(--bg-selected);
-  border-color: transparent;
+  border-color: var(--text-quaternary);
 }
 
 .button--ghost {
@@ -6059,6 +6062,54 @@ dd code {
   padding: var(--sp-1) var(--sp-4) var(--sp-4);
 }
 
+.snapshot-diff__controls {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.snapshot-diff__result {
+  margin-top: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.snapshot-diff__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.overview-empty-demo {
+  margin-top: var(--sp-2);
+}
+
+.overview__brief-card {
+  margin-bottom: var(--sp-4);
+}
+
+.overview__brief-card .card__body {
+  padding: var(--sp-1) var(--sp-4) var(--sp-3);
+}
+
+.brief-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
 .overview__list-card > .card__body > .error-state {
   margin: var(--sp-2) 0;
 }
@@ -7312,8 +7363,13 @@ dd code {
   .latency-chart__bar,
   .kpi,
   .list-row,
+  .button,
   .card__link svg {
     transition: none;
+  }
+
+  .button:active {
+    transform: none;
   }
 }
 
