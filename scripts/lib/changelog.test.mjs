@@ -172,6 +172,70 @@ describe('website changelog parsing', () => {
     expect(JSON.stringify(release)).not.toContain('coderabbit')
   })
 
+  it('parse results are invariant under HTML comment insertion (property)', () => {
+    // Regression guard for ddf1a31: comments anywhere outside fenced code
+    // (including comment text that looks like headings) must not change
+    // the parsed releases or extracted notes.
+    const base = [
+      '# Changelog',
+      '',
+      '## [Unreleased]',
+      '',
+      '### Added',
+      '',
+      '- A feature.',
+      '',
+      '## [1.2.3] - 2026-01-02',
+      '',
+      '### Added',
+      '',
+      '- A feature.',
+      '',
+      '### Fixed',
+      '',
+      '- A fix.',
+      '',
+      '## [1.2.2] - 2026-01-01',
+      '',
+      '### Fixed',
+      '',
+      '- An older fix.',
+    ]
+    const comments = [
+      '<!-- a comment -->',
+      '<!-- ## [9.9.9] - 2099-01-01 -->',
+      '<!--\nmulti\nline\ncomment\n-->',
+      '<!--\n## [9.9.9] - 2099-01-01\n-->',
+      '<!-- coderabbit-ai-generated:v1 -->\n<!-- /coderabbit-ai-generated:v1 -->',
+      '<!---->',
+    ]
+    const expectedReleases = parseChangelogReleases(base.join('\n'))
+    let state = 12_345
+    const rng = () => {
+      state = (state + 0x6d2b79f5) >>> 0
+      let t = state
+      t = Math.imul(t ^ (t >>> 15), t | 1)
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+    }
+    for (let iteration = 0; iteration < 60; iteration += 1) {
+      const lines = [...base]
+      const insertions = 1 + Math.floor(rng() * 4)
+      for (let i = 0; i < insertions; i += 1) {
+        lines.splice(Math.floor(rng() * (lines.length + 1)), 0, comments[Math.floor(rng() * comments.length)])
+      }
+      const source = lines.join('\n')
+      expect(parseChangelogReleases(source), `iteration=${iteration}`).toEqual(expectedReleases)
+      // extractReleaseNotes returns the raw markdown slice (comments render
+      // invisibly), so assert structure rather than byte equality: both
+      // groups survive and no commented fake heading truncates the section.
+      const notes = extractReleaseNotes(source, '1.2.3')
+      expect(notes, `iteration=${iteration}`).toContain('- A feature.')
+      expect(notes, `iteration=${iteration}`).toContain('- A fix.')
+      expect(notes, `iteration=${iteration}`).not.toContain('An older fix.')
+    }
+  })
+
   it('ignores headings inside fenced blocks outside a release', () => {
     const source = [
       '# Changelog',

@@ -170,6 +170,7 @@ instead of truncating. Imports are re-normalized and re-redacted.
 | Wire field or validation | `packages/core/src/schema.ts`, then both redaction layers |
 | Span classification or allowlist | `packages/core/src/framework.ts`, `packages/core/src/normalize.ts` |
 | Store limits or aggregation | `packages/core/src/store.ts` |
+| Trace index or error correlation | `packages/core/src/store-index.ts` |
 | Collector route or auth | `packages/cli/src/collector/server.ts` |
 | Diagnostic rule | `packages/diagnostics/src/rules.ts` and the package docs |
 | Regression schema or comparison | `packages/regression/src/` |
@@ -183,5 +184,6 @@ instead of truncating. Imports are re-normalized and re-redacted.
 
 - [Package architecture](packages.md)
 - [Architecture boundaries](boundaries.md)
+- [Invariants, properties and performance evidence](invariants.md)
 - [Testing strategy](../testing/testing-strategy.md)
 - [Public core concepts](../../apps/docs/overview/core-concepts.mdx)

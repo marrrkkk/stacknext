@@ -20,6 +20,7 @@ changing that area.
 | --- | --- |
 | Architecture, data flow and where to change what | [docs/architecture/overview.md](docs/architecture/overview.md) |
 | Invariants and review boundaries | [docs/architecture/boundaries.md](docs/architecture/boundaries.md) |
+| Property-tested invariants and performance evidence | [docs/architecture/invariants.md](docs/architecture/invariants.md) |
 | Package graph and build topology | [docs/architecture/packages.md](docs/architecture/packages.md) |
 | Conventions, compatibility, commits and pull requests | [docs/development/repository-conventions.md](docs/development/repository-conventions.md) |
 | Test layers, selection and redaction checks | [docs/testing/testing-strategy.md](docs/testing/testing-strategy.md) |

@@ -13,8 +13,14 @@ export function extractReleaseNotes(changelog, version) {
 
   const body = []
   let fence = null
+  let inComment = false
   for (let index = start + 1; index < lines.length; index += 1) {
     const line = lines[index]
+    if (inComment) {
+      body.push(line)
+      if (line.includes('-->')) inComment = false
+      continue
+    }
     const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1] ?? null
     if (marker) {
       if (fence === null) {
@@ -27,6 +33,8 @@ export function extractReleaseNotes(changelog, version) {
     }
     if (fence === null && /^## /.test(line)) break
     body.push(line)
+    const trimmed = line.trimStart()
+    if (trimmed.startsWith('<!--') && !trimmed.includes('-->', 2)) inComment = true
   }
 
   const notes = body.join('\n').trim()
@@ -38,7 +46,6 @@ const GROUP_HEADING = /^### (.+?)\s*$/
 const BULLET = /^- (.*)$/
 const NESTED_BULLET = /^\s+[-*]\s+/
 const FENCE = /^\s*(`{3,}|~{3,})/
-const HTML_COMMENT = /^\s*<!--.*-->\s*$/
 const LINK = /^\[([^\]\n]+)\]\(([^)\s]+)\)/
 const VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
 
@@ -61,21 +68,64 @@ function fencedLines(changelog) {
   const lines = changelog.split(/\r?\n/)
   const result = []
   let fence = null
+  let inComment = false
   for (const line of lines) {
+    if (inComment) {
+      result.push({ line, fenced: false, commented: true })
+      if (line.includes('-->')) inComment = false
+      continue
+    }
     const marker = FENCE.exec(line)?.[1] ?? null
     if (fence) {
       if (marker && marker[0] === fence.character && marker.length >= fence.length) {
         fence = null
       }
-      result.push({ line, fenced: true })
+      result.push({ line, fenced: true, commented: false })
     } else if (marker) {
       fence = { character: marker[0], length: marker.length }
-      result.push({ line, fenced: true })
+      result.push({ line, fenced: true, commented: false })
     } else {
-      result.push({ line, fenced: false })
+      const trimmed = line.trimStart()
+      const commented = trimmed.startsWith('<!--') && !trimmed.includes('-->', 2)
+      if (commented) inComment = true
+      result.push({ line, fenced: false, commented })
     }
   }
   return result
+}
+
+/**
+ * Removes HTML comments that occupy their own line(s) from a release
+ * section, including multi-line comments (ddf1a31 covered single-line
+ * markers; multi-line comments leaked into intro/group text). Text before
+ * an opener on the same line is preserved verbatim unless the line is
+ * comment-only, matching the previous whole-line behaviour.
+ */
+function stripHtmlComments(lines) {
+  const visible = []
+  let inComment = false
+  for (const raw of lines) {
+    let line = raw
+    if (inComment) {
+      const end = line.indexOf('-->')
+      if (end === -1) continue
+      inComment = false
+      line = line.slice(end + 3)
+    }
+    while (line.trimStart().startsWith('<!--')) {
+      const start = line.indexOf('<!--')
+      const end = line.indexOf('-->', start + 2)
+      if (end === -1) {
+        inComment = true
+        line = line.slice(0, start)
+        break
+      }
+      line = line.slice(0, start) + line.slice(end + 3)
+    }
+    if (!line.trim() && raw.trim() !== '') continue
+    visible.push(line)
+  }
+  return visible
 }
 
 function formatReleaseDate(date, version) {
@@ -208,10 +258,9 @@ function parseReleaseSection({ version, date, lines }) {
   const groups = []
   let group = null
 
-  for (const line of lines) {
-    // HTML comments are not rendered, so keep them out of the parsed content
-    // and out of the group structure (for example bot-maintained markers).
-    if (HTML_COMMENT.test(line)) continue
+  // HTML comments are not rendered, so keep them out of the parsed content
+  // and out of the group structure (for example bot-maintained markers).
+  for (const line of stripHtmlComments(lines)) {
 
     if (FENCE.test(line)) {
       throw new Error(
@@ -314,8 +363,8 @@ export function parseChangelogReleases(changelog) {
   const sections = []
   let current = null
 
-  for (const { line, fenced } of fencedLines(changelog)) {
-    if (fenced) {
+  for (const { line, fenced, commented } of fencedLines(changelog)) {
+    if (fenced || commented) {
       if (current) current.lines.push(line)
       continue
     }

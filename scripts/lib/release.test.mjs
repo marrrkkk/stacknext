@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   registryDocumentHasVersion,
+  tarballName,
   registryDocumentUrl,
   registryHasVersion,
   registryVersionUrl,
@@ -144,5 +145,122 @@ describe('registry propagation wait', () => {
         },
       ),
     ).rejects.toThrow('failure 2')
+  })
+})
+
+describe('registry parsing properties', () => {
+  // Seeded PRNG (same construction as the package property suites).
+  function mulberry32(seed) {
+    let state = seed >>> 0
+    return () => {
+      state = (state + 0x6d2b79f5) >>> 0
+      let value = state
+      value = Math.imul(value ^ (value >>> 15), value | 1)
+      value ^= value + Math.imul(value ^ (value >>> 7), value | 61)
+      return ((value ^ (value >>> 14)) >>> 0) / 4294967296
+    }
+  }
+
+  it('registryDocumentHasVersion matches exact-key membership only', () => {
+    const versionPool = ['1.2.3', '1.2.30', '1.2.3-beta.1', '0.17.0', '10.0.0', '1.2']
+    for (let seed = 1; seed <= 30; seed += 1) {
+      const rng = mulberry32(seed * 31)
+      const present = new Set(versionPool.filter(() => rng() < 0.4))
+      const document = { versions: Object.fromEntries([...present].map((v) => [v, {}])) }
+      for (const candidate of [...versionPool, '9.9.9', '']) {
+        const expected = Object.prototype.hasOwnProperty.call(document.versions, candidate)
+        expect(registryDocumentHasVersion(document, candidate), `seed=${seed} v=${candidate}`).toBe(expected)
+      }
+      for (const bogus of [null, undefined, 'text', 42, [], { versions: null }, {}]) {
+        expect(registryDocumentHasVersion(bogus, '1.2.3')).toBe(false)
+      }
+    }
+  })
+
+  it('waitForRegistryVersion attempt accounting matches the deadline model', async () => {
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const rng = mulberry32(seed * 17)
+      const waitMs = [0, 1, 999, 1_000, 5_000, 12_345][Math.floor(rng() * 6)]
+      const intervalMs = [100, 1_000, 3_000][Math.floor(rng() * 3)]
+      // Drive the real function with a replay of the same outcome stream:
+      // regenerate outcomes deterministically per attempt index using a
+      // second RNG seeded identically, mirroring the loop arithmetic.
+      const replayRng = mulberry32(seed * 91 + 7)
+      const replay = []
+      let modelAttempts = 0
+      let modelOutcome = 'missing'
+      let modelLastError = -1
+      let replayClock = 0
+      const replayDeadline = replayClock + waitMs
+      for (;;) {
+        const roll = replayRng()
+        if (roll < 0.25) replay.push('error')
+        else replay.push(roll < 0.45 ? 'found' : 'missing')
+        modelAttempts++
+        if (replay[replay.length - 1] === 'found') {
+          modelOutcome = 'found'
+          break
+        }
+        if (replayClock >= replayDeadline) break
+        replayClock += intervalMs
+      }
+      if (modelOutcome !== 'found') {
+        const lastErrorIndex = replay.lastIndexOf('error')
+        modelOutcome = lastErrorIndex >= 0 ? 'error' : 'missing'
+        modelLastError = lastErrorIndex
+      }
+      // Align the real check's RNG stream with the replay stream by
+      // seeding the real check from the same seed sequence: simpler to
+      // drive the real function with the precomputed replay outcomes.
+      let attempt = 0
+      const realCheck = async () => {
+        const outcome = replay[attempt]
+        attempt++
+        if (outcome === 'error') throw new Error(`boom-${attempt - 1}`)
+        return outcome === 'found'
+      }
+      let realClock = 0
+      let result
+      let thrown = null
+      try {
+        result = await waitForRegistryVersion(realCheck, {
+          waitMs,
+          intervalMs,
+          now: () => realClock,
+          sleep: async (ms) => {
+            realClock += ms
+          },
+        })
+      } catch (error) {
+        thrown = error
+      }
+      expect(attempt, `seed=${seed} wait=${waitMs} interval=${intervalMs}`).toBe(modelAttempts)
+      if (modelOutcome === 'found') {
+        expect(result).toBe(true)
+        expect(thrown).toBeNull()
+      } else if (modelOutcome === 'error') {
+        expect(result).toBeUndefined()
+        expect(thrown?.message).toBe(`boom-${modelLastError}`)
+      } else {
+        expect(result).toBe(false)
+        expect(thrown).toBeNull()
+      }
+    }
+  })
+
+  it('tarballName is scope-stripped, slash-free and version-suffixed', () => {
+    const rng = mulberry32(97)
+    const names = ['@stacknext/core', 'stacknext', '@a/b', 'plain-pkg', 'x'] // valid npm shapes: at most one slash
+    for (const name of names) {
+      for (let i = 0; i < 5; i++) {
+        const version = `${Math.floor(rng() * 10)}.${Math.floor(rng() * 20)}.${Math.floor(rng() * 30)}`
+        const result = tarballName(name, version)
+        expect(result.endsWith(`-${version}.tgz`)).toBe(true)
+        expect(result).not.toContain('/')
+        expect(result).not.toContain('@')
+      }
+    }
+    // Scoped and dashed spellings of the same package collide by design.
+    expect(tarballName('@stacknext/core', '1.0.0')).toBe(tarballName('stacknext-core', '1.0.0'))
   })
 })
