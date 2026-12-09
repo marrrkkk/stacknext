@@ -14,7 +14,7 @@ const idSchema = (length: number) =>
     .regex(new RegExp(`^[0-9a-f]{${length}}$`, 'i'), `must be ${length} hexadecimal characters`)
 
 export const traceIdSchema = idSchema(32)
-export const spanIdSchema = idSchema(16)
+const spanIdSchema = idSchema(16)
 
 const MAX_TIMESTAMP = 8_640_000_000_000_000
 const MAX_DURATION_MS = 86_400_000
@@ -24,7 +24,7 @@ const durationSchema = z.number().finite().nonnegative().max(MAX_DURATION_MS)
 const longTextSchema = (max: number) => z.string().max(max)
 const jsonRecordSchema = z.record(z.string(), z.unknown())
 
-export const spanEventSchema = z
+const spanEventSchema = z
   .object({
     name: z.string().min(1).max(512),
     time: timestampSchema,
@@ -32,7 +32,7 @@ export const spanEventSchema = z
   })
   .strict()
 
-export const ingestSpanSchema = z
+const ingestSpanSchema = z
   .object({
     traceId: traceIdSchema,
     spanId: spanIdSchema,
@@ -60,7 +60,7 @@ export const ingestSpanSchema = z
   })
   .strict()
 
-export const ingestErrorSchema = z
+const ingestErrorSchema = z
   .object({
     id: z.string().min(1).max(128),
     message: z.string().min(1).max(16_000),
@@ -81,7 +81,7 @@ export const ingestErrorSchema = z
   })
   .strict()
 
-export const ingestDatabaseQuerySchema = z
+const ingestDatabaseQuerySchema = z
   .object({
     id: z.string().min(1).max(128),
     traceId: traceIdSchema.optional(),
@@ -98,7 +98,7 @@ export const ingestDatabaseQuerySchema = z
   })
   .strict()
 
-export const exporterDiagnosticsSchema = z
+const exporterDiagnosticsSchema = z
   .object({
     instanceId: z.string().min(1).max(200),
     exportedSpans: z.number().int().nonnegative(),
@@ -111,7 +111,7 @@ export const exporterDiagnosticsSchema = z
   })
   .strict()
 
-export const instanceSchema = z
+const instanceSchema = z
   .object({
     instanceId: z.string().min(1).max(200),
     serviceName: z.string().min(1).max(200),
@@ -135,28 +135,27 @@ export const ingestEnvelopeSchema = z
   })
   .strict()
 
-export type ParsedIngestEnvelope = z.infer<typeof ingestEnvelopeSchema>
 
 /**
  * Stored telemetry uses the same normalized fields as ingestion plus the
  * collector receive time and, for errors, the grouped fingerprint.
  */
-export const storedSpanSchema = ingestSpanSchema
+const storedSpanSchema = ingestSpanSchema
   .extend({ receivedAt: timestampSchema })
   .strict()
 
-export const storedErrorSchema = ingestErrorSchema
+const storedErrorSchema = ingestErrorSchema
   .extend({
     fingerprint: z.string().min(1).max(64),
     receivedAt: timestampSchema,
   })
   .strict()
 
-export const storedDatabaseQuerySchema = ingestDatabaseQuerySchema
+const storedDatabaseQuerySchema = ingestDatabaseQuerySchema
   .extend({ receivedAt: timestampSchema })
   .strict()
 
-export const snapshotConfigSchema = stackNextConfigSchema.superRefine((config, context) => {
+const snapshotConfigSchema = stackNextConfigSchema.superRefine((config, context) => {
   if (config.privacy.captureHeaders) {
     context.addIssue({
       code: 'custom',
@@ -180,9 +179,9 @@ export const snapshotConfigSchema = stackNextConfigSchema.superRefine((config, c
   }
 })
 
-export const snapshotSourceSchema = z.enum(SNAPSHOT_SOURCES)
+const snapshotSourceSchema = z.enum(SNAPSHOT_SOURCES)
 
-export const snapshotStatsSchema = z
+const snapshotStatsSchema = z
   .object({
     requests: z.number().int().nonnegative(),
     errors: z.number().int().nonnegative(),
@@ -191,7 +190,7 @@ export const snapshotStatsSchema = z
   })
   .strict()
 
-export const snapshotSampleSchema = z
+const snapshotSampleSchema = z
   .object({
     firstEventTime: timestampSchema.nullable(),
     lastEventTime: timestampSchema.nullable(),
@@ -253,5 +252,3 @@ export const snapshotImportSchema = z
   })
   .strict()
 
-export type ParsedSnapshotPayload = z.infer<typeof snapshotPayloadSchema>
-export type ParsedSnapshotImport = z.infer<typeof snapshotImportSchema>

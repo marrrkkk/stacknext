@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   fingerprint,
+  redactSourceHint,
   redactText,
   sanitizeAttributes,
   sanitizeResource,
@@ -9,6 +10,38 @@ import {
   stripUrlQuery,
   stripUrlQueryInText,
 } from '../src/index.js'
+
+describe('redactSourceHint', () => {
+  it('derives a relative file:line from a project-relative stack frame', () => {
+    expect(redactSourceHint('Error: x\n    at handler (app/api/projects/route.ts:42:7)')).toBe(
+      'app/api/projects/route.ts:42',
+    )
+  })
+
+  it('relativizes an absolute path against a project root', () => {
+    const stack = '    at handler (/home/alice/myapp/src/lib/db.ts:12:3)'
+    expect(redactSourceHint(stack, '/home/alice/myapp')).toBe('src/lib/db.ts:12')
+  })
+
+  it('fails closed on absolute paths without a project root', () => {
+    expect(redactSourceHint('    at handler (/home/alice/myapp/src/lib/db.ts:12:3)')).toBeNull()
+  })
+
+  it('drops usernames, secrets and machine identifiers', () => {
+    const stack = '    at handler (/Users/super-secret-demo-token/app/page.ts:9:1)'
+    expect(redactSourceHint(stack)).toBeNull()
+    expect(redactSourceHint(stack, '/Users/super-secret-demo-token')).toBe('app/page.ts:9')
+    expect(JSON.stringify(redactSourceHint(stack, '/Users/super-secret-demo-token'))).not.toContain(
+      'super-secret-demo-token',
+    )
+  })
+
+  it('returns null for missing or unparseable stacks', () => {
+    expect(redactSourceHint(undefined)).toBeNull()
+    expect(redactSourceHint('no source here')).toBeNull()
+    expect(redactSourceHint('    at handler (../../etc/passwd:1:1)')).toBeNull()
+  })
+})
 
 describe('redaction', () => {
   it('sanitizes untrusted text without rewriting its meaning', () => {

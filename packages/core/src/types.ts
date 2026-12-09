@@ -20,7 +20,7 @@ export type StackNextSpanStatus = (typeof SPAN_STATUSES)[number]
 export const DATABASE_SOURCES = ['drizzle', 'prisma', 'manual'] as const
 export type StackNextDatabaseSource = (typeof DATABASE_SOURCES)[number]
 
-export interface StackNextSpanEvent {
+interface StackNextSpanEvent {
   name: string
   time: number
   attributes: Record<string, unknown>
@@ -151,6 +151,8 @@ export interface RequestSummary {
   statusCode: number | null
   statusClass: RequestStatusClass
   durationMs: number | null
+  /** Additive: this request is pinned and survives the retention window. */
+  pinned?: boolean
   timestamp: number
   endTime: number | null
   spanCount: number
@@ -177,13 +179,13 @@ export interface TraceSummary {
   request: RequestSummary | null
 }
 
-export type TraceWarningCode =
+type TraceWarningCode =
   | 'missing-parent'
   | 'unmeasured-query-duration'
   | 'no-request-root'
   | 'clock-skew'
 
-export interface TraceWarning {
+interface TraceWarning {
   code: TraceWarningCode
   message: string
   spanId?: string
@@ -203,6 +205,8 @@ export interface TraceDetail {
   warnings: TraceWarning[]
   /** Deterministic diagnostic findings that reference this trace (0.4+). */
   diagnostics?: DiagnosticReference[]
+  /** Additive: this trace is pinned and excluded from retention eviction. */
+  pinned?: boolean
 }
 
 export const COVERAGE_STATUSES = [
@@ -215,14 +219,7 @@ export const COVERAGE_STATUSES = [
 ] as const
 export type CoverageStatus = (typeof COVERAGE_STATUSES)[number]
 
-export const COVERAGE_CATEGORIES = [
-  'framework',
-  'database',
-  'errors',
-  'custom',
-  'runtime',
-] as const
-export type CoverageCategory = (typeof COVERAGE_CATEGORIES)[number]
+type CoverageCategory = 'framework' | 'database' | 'errors' | 'custom' | 'runtime'
 
 export interface CoverageEvidenceSummary {
   spanTypes: string[]
@@ -362,7 +359,7 @@ export interface ConnectionInfo {
   diagnostics?: StackNextExporterDiagnostics
 }
 
-export type NextOtelVerboseSource =
+type NextOtelVerboseSource =
   | 'config'
   | 'environment'
   | 'disabled'
@@ -421,7 +418,10 @@ export interface HealthResponse {
       maxErrors: number
       maxDatabaseQueries: number
       retentionMs: number
+      maxPinnedTraces: number
     }
+    /** Additive bounded count of manually pinned traces. */
+    pinned: number
   }
   server: {
     rejectedRequests: number
@@ -610,19 +610,3 @@ export interface ApiErrorResponse {
   issues?: string[]
 }
 
-export interface CollectorDroppedStats {
-  capacity: number
-  payload: number
-  malformed: number
-  retention: number
-}
-
-export interface CollectorStats {
-  startedAt: number
-  uptimeMs: number
-  spansReceived: number
-  errorsReceived: number
-  databaseQueriesReceived: number
-  rejectedRequests: number
-  dropped: CollectorDroppedStats
-}

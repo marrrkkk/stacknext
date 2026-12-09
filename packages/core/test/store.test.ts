@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { TelemetryStore } from '../src/index.js'
+import { MAX_PINNED_TRACES, TelemetryStore } from '../src/index.js'
 import {
   CHILD_SPAN_ID,
   ROOT_SPAN_ID,
@@ -178,6 +178,55 @@ describe('TelemetryStore', () => {
     )
     expect(store.spanCount).toBe(2)
     expect(store.getStats().dropped.capacity).toBe(1)
+  })
+
+  it('pins a trace and exposes pinned state in reads', () => {
+    const store = new TelemetryStore({ now: () => 5_000 })
+    store.ingest(envelope(), 5_000)
+    expect(store.pin(TRACE_ID)).toBe(true)
+    expect(store.isPinned(TRACE_ID)).toBe(true)
+    expect(store.getTrace(TRACE_ID)?.pinned).toBe(true)
+    expect(store.listRequests().items[0]?.pinned).toBe(true)
+    expect(store.getStats().pinned).toBe(1)
+    expect(store.getStats().limits.maxPinnedTraces).toBe(MAX_PINNED_TRACES)
+    expect(store.pin('not-a-trace')).toBe(false)
+    expect(store.unpin(TRACE_ID)).toBe(true)
+    expect(store.isPinned(TRACE_ID)).toBe(false)
+  })
+
+  it('keeps pinned traces past the retention window', () => {
+    const store = new TelemetryStore({ now: () => 1_000, retentionMs: 1_000 })
+    store.ingest(envelope(), 1_000)
+    store.pin(TRACE_ID, 1_000)
+    store.prune(10_000)
+    expect(store.getTrace(TRACE_ID)).not.toBeNull()
+    expect(store.spanCount).toBeGreaterThan(0)
+  })
+
+  it('auto-pins only existing traces in a batch without advancing revision', () => {
+    const store = new TelemetryStore({ now: () => 5_000 })
+    store.ingest(envelope(), 5_000)
+    const revision = store.storeRevision
+    const added = store.autoPinInteresting([TRACE_ID, TRACE_ID, 'f'.repeat(32), 'bad'])
+    expect(added).toBe(1)
+    expect(store.isPinned(TRACE_ID)).toBe(true)
+    expect(store.storeRevision).toBe(revision)
+    expect(store.autoPinInteresting([TRACE_ID])).toBe(0)
+  })
+
+  it('bounds the pin registry to a hard cap', () => {
+    const store = new TelemetryStore({ now: () => 1_000 })
+    for (let index = 0; index < MAX_PINNED_TRACES + 5; index += 1) {
+      const traceId = index.toString(16).padStart(32, '0')
+      const spanId = (index + 1).toString(16).padStart(16, '0')
+      store.ingest(
+        envelope({ spans: [rootSpan({ traceId, spanId })], errors: [], databaseQueries: [] }),
+        1_000,
+      )
+      store.pin(traceId, 1_000)
+    }
+    expect(store.pinnedTraceIds.length).toBe(MAX_PINNED_TRACES)
+    expect(store.pinnedDropCount).toBe(5)
   })
 
   it('does not pollute object prototypes with hostile span types', () => {

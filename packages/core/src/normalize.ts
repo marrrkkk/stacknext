@@ -31,6 +31,9 @@ const PATH_IN_TEXT =
  * userinfo. Credentials are handled first by redactText.
  */
 export function stripUrlQueryInText(value: string): string {
+  // Both patterns only ever remove a `?...`/`#...` suffix; without either
+  // character both replacements are the identity.
+  if (!value.includes('?') && !value.includes('#')) return value
   return value
     .replace(ABSOLUTE_URL_IN_TEXT, '$1')
     .replace(PATH_IN_TEXT, '$1$2')

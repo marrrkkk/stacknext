@@ -34,11 +34,11 @@ import type {
   StackNextSpan,
 } from './types.js'
 
-export const SNAPSHOTS_DIR_NAME = 'snapshots'
+const SNAPSHOTS_DIR_NAME = 'snapshots'
 export const SNAPSHOT_MAX_BYTES = 64 * 1024 * 1024
 const SUMMARY_MAX_BYTES = 1024 * 1024
 
-export const SNAPSHOT_LIMITATIONS = [
+const SNAPSHOT_LIMITATIONS = [
   'A snapshot is a frozen, redacted copy of one collector sample. It is not live telemetry.',
   'Diagnostics and coverage are not stored in a snapshot; both describe the live sample only.',
   'Bodies, headers, cookies, URL query values and SQL bind parameters are never captured.',
@@ -46,7 +46,7 @@ export const SNAPSHOT_LIMITATIONS = [
   'Edge Runtime and production deployments are not supported.',
 ]
 
-export const AUTOMATIC_SNAPSHOT_SOURCES: readonly SnapshotSource[] = ['exit', 'error']
+const AUTOMATIC_SNAPSHOT_SOURCES: readonly SnapshotSource[] = ['exit', 'error']
 
 export class SnapshotStorageError extends Error {
   readonly code: 'exists' | 'invalid' | 'too-large' | 'not-found'
@@ -87,7 +87,7 @@ async function exists(file: string): Promise<boolean> {
   }
 }
 
-export async function ensureSnapshotDirs(projectDir: string): Promise<void> {
+async function ensureSnapshotDirs(projectDir: string): Promise<void> {
   const root = path.join(projectDir, '.stacknext')
   await mkdir(root, { recursive: true, mode: 0o700 })
   await chmod(root, 0o700).catch(() => undefined)
@@ -215,7 +215,7 @@ function latestTime(
   return { first: Math.min(...times), last: Math.max(...times) }
 }
 
-export interface CreateSnapshotOptions {
+interface CreateSnapshotOptions {
   store: TelemetryStore
   id?: string
   createdAt?: number
@@ -274,7 +274,7 @@ export function snapshotSummary(payload: SnapshotPayload, bytes: number): Snapsh
   }
 }
 
-export interface SaveSnapshotOptions {
+interface SaveSnapshotOptions {
   maxBytes?: number
 }
 
@@ -533,7 +533,7 @@ function sanitizeImportedRecords(parsed: {
   }
 }
 
-export interface ImportSnapshotOptions {
+interface ImportSnapshotOptions {
   maxBytes?: number
   label?: string
   createdAt?: number

@@ -6,10 +6,16 @@ import type {
   StackNextSpan,
   RequestSummary,
 } from './types.js'
+import type { DiagnosticBrief } from './brief.js'
 
 export const STACKNEXT_DIAGNOSTICS_FORMAT = 'stacknext-diagnostics'
-export const STACKNEXT_DIAGNOSTICS_FORMAT_VERSION = 1
-export const STACKNEXT_DIAGNOSTICS_RULE_SET_VERSION = 2
+/**
+ * v2: queryEvidence.sqlFingerprint is a bounded hash of the normalized SQL
+ * shape (previously the full unbounded shape text). Display text is
+ * sqlPreview; identity/grouping uses the fingerprint.
+ */
+export const STACKNEXT_DIAGNOSTICS_FORMAT_VERSION = 2
+export const STACKNEXT_DIAGNOSTICS_RULE_SET_VERSION = 3
 
 export const DIAGNOSTIC_CATEGORIES = [
   'database',
@@ -112,20 +118,18 @@ export type DiagnosticSpanCategory =
   | 'framework'
   | 'other'
 
-export const DIAGNOSTIC_NEXT_PHASES = [
-  'request',
-  'routing',
-  'render',
-  'route-handler',
-  'fetch',
-  'database',
-  'client-components',
-  'response',
-  'middleware',
-  'custom',
-  'other',
-] as const
-export type DiagnosticNextPhase = (typeof DIAGNOSTIC_NEXT_PHASES)[number]
+export type DiagnosticNextPhase =
+  | 'request'
+  | 'routing'
+  | 'render'
+  | 'route-handler'
+  | 'fetch'
+  | 'database'
+  | 'client-components'
+  | 'response'
+  | 'middleware'
+  | 'custom'
+  | 'other'
 
 export interface DiagnosticSpanEvidence {
   spanId: string
@@ -147,7 +151,9 @@ export interface DiagnosticQueryEvidence {
   id: string
   traceId: string | null
   spanId?: string
+  /** Bounded hash of the normalized SQL shape; safe for grouping/identity. */
   sqlFingerprint: string
+  /** Bounded human-readable shape text for display. */
   sqlPreview: string
   durationMs: number | null
   databaseSystem: string
@@ -173,6 +179,8 @@ export interface DiagnosticErrorEvidence {
   digest?: string
   statusCode?: number
   spanId?: string
+  /** Opt-in, redacted project-relative `file:line` derived from a safe stack frame. */
+  sourceHint?: string
 }
 
 export interface DiagnosticContributor {
@@ -194,7 +202,7 @@ export interface DiagnosticTraceOccurrence {
   contributor?: string
 }
 
-export interface DiagnosticEvidence {
+interface DiagnosticEvidence {
   traceIds: string[]
   spans: DiagnosticSpanEvidence[]
   queries: DiagnosticQueryEvidence[]
@@ -202,6 +210,34 @@ export interface DiagnosticEvidence {
   contributors: DiagnosticContributor[]
   traces: DiagnosticTraceOccurrence[]
   measurements: DiagnosticMeasurement[]
+}
+
+/**
+ * A bounded pointer from a finding to the specific evidence worth opening next.
+ * It is derived only from already-redacted finding fields; it never adds new
+ * captured data and never claims causality.
+ */
+export interface DiagnosticAction {
+  /** One-line, human-readable pointer, e.g. `GET /api/n-plus-one → 48 queries`. */
+  summary: string
+  /** Route pattern when the finding is request-scoped. */
+  route: string | null
+  /** HTTP method when known. */
+  method: string | null
+  /** A representative trace id to open, when one is available. */
+  traceId: string | null
+  /** A representative redacted SQL fingerprint, when the finding is query-scoped. */
+  queryFingerprint: string | null
+  /** Representative count (queries, calls or occurrences), when known. */
+  count: number | null
+  /** Representative measured total in milliseconds, when known. */
+  totalMs: number | null
+  /**
+   * A stable reference describing where the reader should look next. It is a
+   * label, not a clickable URL, so no surface has to trust telemetry text to
+   * build navigation.
+   */
+  suggestedView: 'request' | 'query' | 'error' | 'overview'
 }
 
 export interface DiagnosticFinding {
@@ -225,6 +261,11 @@ export interface DiagnosticFinding {
   evidence: DiagnosticEvidence
   verification: string[]
   limitations: string[]
+  /**
+   * Additive, deterministic next-action pointer. Older readers ignore it; it
+   * is derived only from sanitized finding fields.
+   */
+  action?: DiagnosticAction
 }
 
 export interface DiagnosticSample {
@@ -271,6 +312,8 @@ export interface DiagnosticReport {
   findings: DiagnosticFinding[]
   notes: string[]
   limitations: string[]
+  /** Additive ranked "what's wrong now" view over the same findings. */
+  brief?: DiagnosticBrief
 }
 
 export interface DiagnosticOverview {
@@ -281,6 +324,8 @@ export interface DiagnosticOverview {
   counts: DiagnosticCounts
   topFindings: DiagnosticFinding[]
   limitations: string[]
+  /** Additive ranked "what's wrong now" view over the same findings. */
+  brief?: DiagnosticBrief
 }
 
 export interface DiagnosticFilters {
@@ -309,6 +354,8 @@ export interface DiagnosticListResponse {
   counts: DiagnosticCounts
   notes: string[]
   limitations: string[]
+  /** Additive ranked "what's wrong now" view over the same findings. */
+  brief?: DiagnosticBrief
 }
 
 export interface DiagnosticReference {

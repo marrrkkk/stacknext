@@ -3,12 +3,10 @@ import {
   RENDER_SPAN_TYPES,
   REQUEST_ROOT_SPAN_TYPES,
   ROUTE_HANDLER_SPAN_TYPES,
-  isStandardNextSpanType,
   type StackNextSpanCategory,
 } from './framework.js'
 import type {
   ConnectionInfo,
-  CoverageCategory,
   CoverageEvidenceSummary,
   CoverageItem,
   CoverageReport,
@@ -17,10 +15,10 @@ import type {
   NextOtelVerboseStatus,
   StackNextDatabaseSource,
 } from './types.js'
-import type { StackNextConfig } from './config.js'
+import { DEFAULT_RETENTION_MS, type StackNextConfig } from './config.js'
 import { COVERAGE_STATUSES } from './types.js'
 
-export interface CoverageSpanTypeEvidence {
+interface CoverageSpanTypeEvidence {
   count: number
   lastSeen: number | null
 }
@@ -54,7 +52,7 @@ export interface CoverageEvidence {
   querySourceLastSeen: Record<StackNextDatabaseSource, number | null>
 }
 
-export interface ComputeCoverageInput {
+interface ComputeCoverageInput {
   projectName: string
   collectorVersion: string
   now: number
@@ -492,7 +490,7 @@ export function computeCoverage(input: ComputeCoverageInput): CoverageReport {
   }
 }
 
-export function emptyCoverageEvidence(retentionMs = 600_000): CoverageEvidence {
+export function emptyCoverageEvidence(retentionMs = DEFAULT_RETENTION_MS): CoverageEvidence {
   return {
     sample: {
       firstEventTime: null,
@@ -523,21 +521,3 @@ export function emptyCoverageEvidence(retentionMs = 600_000): CoverageEvidence {
   }
 }
 
-export function coverageCategoryLabel(category: CoverageCategory): string {
-  switch (category) {
-    case 'framework':
-      return 'Next.js framework'
-    case 'database':
-      return 'Database adapter'
-    case 'errors':
-      return 'Errors'
-    case 'custom':
-      return 'Custom instrumentation'
-    case 'runtime':
-      return 'Runtime boundary'
-  }
-}
-
-export function isVerboseOnlySpanType(value: string | undefined): boolean {
-  return value !== undefined && value !== '' && !isStandardNextSpanType(value)
-}
