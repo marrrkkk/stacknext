@@ -43,10 +43,23 @@ Each `DiagnosticFinding` includes:
 - `fingerprint`;
 - `affectedTraceCount`, `traceIds`;
 - `evidence`;
-- `verification[]` and `limitations[]`.
+- `verification[]` and `limitations[]`;
+- `action` — an additive, deterministic next-look pointer derived only from
+  already-sanitized fields (route, method, representative trace, redacted SQL
+  fingerprint, count and measured total) plus a stable `suggestedView` label. It
+  implies no causality.
 
 Ids are deterministic references, not credentials. A finding can disappear when
 the underlying evidence ages out of the retention window.
+
+## Brief
+
+The report and overview carry an additive `brief`: findings deduplicated by
+rule, fingerprint and route, then ranked by severity, evidence status and
+recency. Each row includes its rank, a short reason and the finding's `action`.
+There is no composite score, and ranking never upgrades `possible` or
+`insufficient-evidence` to a confirmed conclusion. The CLI, dashboard overview
+and MCP brief all read this same aggregation.
 
 ## Evidence
 
@@ -57,7 +70,10 @@ Evidence is bounded and re-sanitized before it is returned. Fields may include:
 - `contributors` — self-time labels and phases;
 - `traces` — trace id, occurrence count, duration and dominant contributor;
 - `queries` — database system, operation, nullable duration, redacted SQL
-  preview;
+  preview. Query identity is `sqlFingerprint`: since diagnostics format v2 it
+  is a bounded hash of the normalized SQL shape (the same construction the
+  dashboard uses for query-shape ids), never the shape text itself. The
+  bounded display text is `sqlPreview` (at most 500 characters);
 - `errors` — name, message, ids, route/render context and timestamp.
 
 <!-- coderabbit-ai-generated:v1 -->
