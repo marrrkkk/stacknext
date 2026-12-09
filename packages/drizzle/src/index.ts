@@ -14,7 +14,7 @@ export interface DrizzleLoggerLike {
   logQuery(query: string, params: unknown[]): void
 }
 
-export interface StackNextDrizzleLoggerOptions {
+interface StackNextDrizzleLoggerOptions {
   /** Database engine reported to StackNext, for example "sqlite". */
   databaseSystem?: string
   /** Override the process-wide transport (mostly for tests). */

@@ -17,7 +17,7 @@ export interface PrismaQueryEventLike {
 }
 
 /** Structural subset of PrismaClient needed for instrumentation. */
-export interface PrismaClientLike {
+interface PrismaClientLike {
   $on(event: 'query', callback: (event: PrismaQueryEventLike) => void): void
 }
 
