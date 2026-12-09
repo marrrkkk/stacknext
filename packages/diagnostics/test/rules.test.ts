@@ -15,7 +15,12 @@ import {
   DIAGNOSTICS_ENGINE_VERSION,
   type DiagnosticEngineOptions,
 } from '../src/engine.js'
+import {
+  STACKNEXT_DIAGNOSTICS_FORMAT_VERSION,
+  STACKNEXT_DIAGNOSTICS_RULE_SET_VERSION,
+} from '@stacknext/core'
 import { diagnosticSpanCategory, spanThresholdMs } from '../src/classify.js'
+import { sqlShapeFingerprint } from '../src/fingerprints.js'
 import {
   TRACE_B,
   config,
@@ -205,7 +210,12 @@ describe('possible N+1 queries', () => {
     expect(finding.title).toContain('15 similar')
     expect(finding.evidence.queries).toHaveLength(5)
     expect(finding.evidence.traces).toHaveLength(3)
+    // Evidence identity is a bounded hash of the normalized shape, never
+    // the shape text itself (bounded-evidence invariant).
     expect(finding.evidence.queries[0]?.sqlFingerprint).toBe(
+      sqlShapeFingerprint('select * from tasks where project_id = 1'),
+    )
+    expect(finding.evidence.queries[0]?.sqlPreview).toBe(
       'select * from tasks where project_id = ?',
     )
     expect(JSON.stringify(finding)).not.toContain('project_id = 1')
@@ -740,9 +750,9 @@ describe('report generation', () => {
     })
     const report = reportFor(value)
     expect(report.format).toBe('stacknext-diagnostics')
-    expect(report.version).toBe(1)
+    expect(report.version).toBe(STACKNEXT_DIAGNOSTICS_FORMAT_VERSION)
     expect(report.engineVersion).toBe(DIAGNOSTICS_ENGINE_VERSION)
-    expect(report.ruleSetVersion).toBe(2)
+    expect(report.ruleSetVersion).toBe(STACKNEXT_DIAGNOSTICS_RULE_SET_VERSION)
     expect(report.projectName).toBe('diagnostics-test')
     expect(report.sample).toMatchObject({
       requests: 1,
