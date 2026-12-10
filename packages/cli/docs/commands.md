@@ -121,7 +121,11 @@ Show what the current retention window observed. Evidence, not a score.
 
 ## `stacknext diagnose`
 
-List deterministic findings or show one finding.
+List deterministic findings or show one finding. The default view opens with a
+bounded "What to look at first" brief — findings deduplicated and ranked by
+severity, evidence status and recency (never a score). Each finding carries an
+additive `action` pointer to the next piece of evidence to open. `--json`
+includes both.
 
 | Option | Meaning |
 | --- | --- |
@@ -255,6 +259,51 @@ Print a removal plan unless `--yes` is passed.
 Agent Skill directories are installed separately from the npm packages.
 `uninstall` reports any it finds and points at `stacknext skill uninstall`; it
 does not delete them.
+
+## `stacknext check`
+
+`stacknext check <baseline-id> <candidate-run-id>` turns two captured runs into
+a plain before/after "verify a fix" verdict: `verified`, `failed` or
+`inconclusive`, with query-count and latency deltas. It reuses the deterministic
+comparison engine and is report-only unless `--fail-on regression|inconclusive|any`
+is set. Inconclusive is never reported as a pass.
+
+| Option | Meaning |
+| --- | --- |
+| `--json` | Machine-readable verdict and comparison. |
+| `--no-save` | Do not persist the comparison record. |
+| `--fail-on <status>` | Exit 1 when the comparison matches. |
+| `--min-samples <n>` | Minimum verified samples per side. |
+| `--duration-regression-pct <n>` | Duration regression percent threshold. |
+| `--count-regression-min <n>` | Minimum count increase. |
+
+## `stacknext demo`
+
+`stacknext demo` starts a dedicated loopback collector seeded with a bounded,
+synthetic sample so the dashboard is populated on first run. The data is
+labelled "StackNext demo", fully redacted, and lives only in that ephemeral
+collector's memory — it is never written into a live project's `.stacknext`
+records. `--port <n>` selects the port (`0` picks a free one); `--quiet`
+suppresses startup output.
+
+## `stacknext pin`
+
+`stacknext pin add|remove|list <trace-id>` pins a trace so its records survive
+the retention window and capacity eviction. The registry is capped at 50 traces;
+pinning is additive metadata on reads and never changes captured fields.
+
+| Subcommand | Meaning |
+| --- | --- |
+| `add <trace-id>` | Pin a 32-character trace id. |
+| `remove <trace-id>` | Unpin a trace id. |
+| `list` | Show the pinned count and limit. |
+
+## `stacknext case report`
+
+`stacknext case report <id>` renders a reviewable report of the evidence an
+agent read, the conclusion it reached and whether a deterministic verification
+supported it. A case is labelled `verified-claim` only when a matching
+verification was recorded; a conclusion is never a confirmed root cause.
 
 <!-- coderabbit-ai-generated:v1 -->
 

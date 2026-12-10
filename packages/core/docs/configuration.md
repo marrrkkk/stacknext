@@ -62,7 +62,8 @@ const config = await loadConfig(process.cwd())
     "repeatedHttpMin": 3,
     "errorGrouping": true,
     "errorGroupMin": 2,
-    "maxFindings": 100
+    "maxFindings": 100,
+    "sourceHints": false
   },
   "slowRequestMs": 500,
   "snapshots": {
@@ -98,6 +99,8 @@ const config = await loadConfig(process.cwd())
 | `diagnostics.errorGrouping` | boolean, default true | Enables fingerprint grouping. |
 | `diagnostics.errorGroupMin` | integer, 2–100, default 2 | Occurrences before an error group is labeled repeated. |
 | `diagnostics.maxFindings` | integer, 10–1000, default 100 | Hard cap per report. |
+| `diagnostics.sourceHints` | boolean, default false | Opt-in derivation of a redacted project-relative `file:line` from already-captured error stacks. Off by default; absolute paths and machine identifiers fail closed. Adds no new captured field. |
+| `diagnostics.autoPin` | boolean, default false | Opt-in: pin the traces behind error, slow-request and N+1 findings so they survive the retention window. Bounded by the store pin cap. |
 | `slowRequestMs` | integer, 1–600000, default 500 | Slow-request threshold used by CLI, dashboard and MCP. |
 | `snapshots.autoOnExit` | boolean, default true | Save a snapshot on graceful `stacknext dev` exit. |
 | `snapshots.autoOnError` | boolean, default true | Save a snapshot on the first error, with a 60-second cooldown. |

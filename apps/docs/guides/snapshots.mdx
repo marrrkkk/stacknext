@@ -68,9 +68,11 @@ pnpm exec stacknext snapshot export <snapshot-id> -o sample.json
 pnpm exec stacknext snapshot import sample.json --label "reported issue"
 ```
 
-Exports are redacted local JSON with `0600` permissions. Imports are
-re-normalized and re-redacted, so a modified file cannot introduce unredacted
-fields. Import is not a live replay.
+Exports are redacted local JSON with `0600` permissions. On import, spans,
+errors and database queries are re-normalized and re-redacted, so a modified
+file cannot introduce unredacted telemetry fields; imported metadata (project
+name, label, versions and config) is schema-bounded but not secret-redacted,
+so review a file before importing it. Import is not a live replay.
 
 ## Delete
 

@@ -87,6 +87,7 @@ server span parented to the injected span id. See
 ## Redaction
 
 Redaction happens twice: in the app process before enqueueing, and in the
-collector before storing. URLs keep the path only; sensitive keys become
+collector before storing. URLs lose query strings and fragments (absolute URLs
+keep scheme, host and any non-default port); sensitive keys become
 `[redacted]`; error text is sanitized; resource attributes use an allowlist.
 Captured files are re-redacted. See [privacy](/privacy).

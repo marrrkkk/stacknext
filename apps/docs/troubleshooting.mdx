@@ -30,7 +30,8 @@ actually observed.
 Install the CLI in the app package and run it through the package manager:
 
 ```bash
-npm install --save-dev @stacknext/cli @stacknext/next
+npm install @stacknext/next
+npm install --save-dev @stacknext/cli
 npx stacknext --version
 ```
 
@@ -111,7 +112,7 @@ collector URL and token are generated per run.
 Make a request after the app is ready. The dashboard reflects a bounded
 in-memory sample; it does not show historical data from a previous run.
 
-### Ports 4400–4425 are occupied
+### Ports 4400–4424 are occupied
 
 Stop leftover development processes before starting again. On Linux/macOS:
 

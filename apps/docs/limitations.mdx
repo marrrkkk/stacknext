@@ -168,9 +168,11 @@ intentional boundaries, not claims of completeness.
   threshold was crossed in this sample. `improved` is not automatically good:
   fewer spans or queries can mean missing instrumentation or skipped work.
 - **Environment mismatches are inconclusive by default.** Node.js, Next.js,
-  platform, architecture, runtime, database adapters, instrumentation flags, SDK
-  and Playwright versions are recorded. `--ignore-environment` computes a result
-  with a warning but does not make the environments equivalent.
+  platform, architecture, runtime, database adapters, instrumentation flags, SDK,
+  diagnostics rule-set and Playwright versions are recorded.
+  `--ignore-environment` computes a result with a warning but does not make the
+  environments equivalent, and a mismatched or unknown diagnostics rule set
+  remains `inconclusive` even with it.
 - **Null durations stay unmeasured.** Drizzle query durations are `null`, never
   zero. A query-duration metric with null evidence is reported as inconclusive
   and `unmeasured`; it does not become an improvement or regression.
@@ -178,8 +180,9 @@ intentional boundaries, not claims of completeness.
   trace shape within one side, or a changed span shape normally makes the
   scenario inconclusive. A regression metric can still be reported, but the
   shape change remains in the reasons.
-- **Comparison evidence is bounded.** Up to 50 trace keys, 200 span keys, 100
-  query keys, 100 finding keys and 1,000 metrics are compared per scenario.
+- **Comparison evidence is bounded.** Up to 50 matched trace keys are compared
+  per scenario, with at most 200 span keys and 100 query keys inside each matched
+  trace; at most 100 finding keys and 1,000 metrics are compared per scenario.
   Samples, traces, spans, queries and errors are also capped when captured.
 - **Report-only by default.** `compare` succeeds unless `--fail-on regression`,
   `--fail-on inconclusive` or `--fail-on any` matches. A capture whose child
@@ -274,8 +277,9 @@ intentional boundaries, not claims of completeness.
 - Only one StackNext collector/runtime state is supported per app directory.
   Running `stacknext dev` twice for the same project is rejected while the first
   process is alive.
-- Port fallback tries up to 25 ports after the configured one. If all are busy,
-  startup fails.
+- Port fallback tries up to 25 ports in total starting at the configured one
+  (the configured port plus up to 24 following ports). If all are busy, startup
+  fails.
 
 ## Privacy and security
 

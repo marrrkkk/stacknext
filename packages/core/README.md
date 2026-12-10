@@ -42,7 +42,7 @@ I/O unless a loopback collector URL and token are supplied.
 
 The `docs/` directory ships in the npm archive and matches the installed
 version. Public concepts live on the
-[documentation site](https://stack-next.mintlify.site).
+[documentation site](https://docs.stacknext.space).
 
 ## AI agents
 

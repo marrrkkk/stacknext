@@ -44,7 +44,7 @@ import {
 - [Findings and filtering](docs/findings.md)
 
 The `docs/` directory ships in the npm archive. Public user guides live on the
-[documentation site](https://stack-next.mintlify.site).
+[documentation site](https://docs.stacknext.space).
 
 ## AI agents
 

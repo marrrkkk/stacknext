@@ -80,7 +80,7 @@ pnpm benchmark:verbose
 
 Send SIGINT/SIGTERM to the `stacknext dev` process so it closes the collector
 and removes `.stacknext/run.json`. Check for orphaned `next dev` processes on
-ports 4400-4425 afterwards.
+ports 4400-4424 afterwards.
 
 ## Related
 

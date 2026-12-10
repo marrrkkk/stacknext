@@ -39,7 +39,7 @@ not duplicate either here.
   redirect chains.
 - Absolute links to the production site must point to a navigation page or a
   configured redirect. `pnpm check:docs` validates these; see
-  `https://stack-next.mintlify.site/guides/diagnostics` for a valid example.
+  `https://docs.stacknext.space/guides/diagnostics` for a valid example.
 - Engineering docs are linked with absolute GitHub URLs, not relative paths
   outside this Mintlify root.
 - Do not commit `llms.txt` or `llms-full.txt`. Mintlify generates them from the

@@ -21,7 +21,7 @@ The StackNext MCP server is read-only. Every tool is annotated
 | `list_errors` | `limit`, `offset`, `q`, `route`, `name`, `includeStack` | Errors, fingerprint groups and trace correlation. Stacks are omitted unless `includeStack` is true |
 | `get_error` | `errorId` | One error with redacted stack and its correlated trace |
 | `list_database_queries` | `limit`, `offset`, `q`, `minDurationMs`, `traceId`, `databaseSystem` | Redacted SQL, duration (nullable), success state and route |
-| `find_slow_requests` | `minDurationMs`, `limit` | Slowest requests above the threshold, default 500 ms |
+| `find_slow_requests` | `minDurationMs`, `limit` | Slowest requests at or above the threshold, default 500 ms |
 | `stacknext_list_diagnostics` | `limit`, `offset`, `category`, `severity`, `status`, `ruleId`, `route`, `traceId`, `since`, `until`, `q` | Deterministic findings with counts, sample window, notes and limitations |
 | `stacknext_get_diagnostic` | `diagnosticId` | One finding with bounded evidence, verification steps, limitations and a related trace |
 | `stacknext_list_test_runs` | `limit`, `offset` | Live and saved capture runs with status, sample/correlation counts, command timing and environment |
@@ -38,7 +38,7 @@ The StackNext MCP server is read-only. Every tool is annotated
 
 ## Argument constraints
 
-- `limit` is between 1 and 200 (default 50).
+- `limit` is between 1 and 200 (default 50; `find_slow_requests` defaults to 20).
 - `minDurationMs` is between 0 and 600,000.
 - `status` accepts `2xx`, `3xx`, `4xx`, `5xx` or `none`.
 - `sort` accepts `recent`, `oldest` or `slowest`.
@@ -66,6 +66,8 @@ Every successful response adds a top-level `meta` object:
 {
   "meta": {
     "tool": "list_requests",
+    "trust": "untrusted-application-data",
+    "revision": 7,
     "generatedAt": "2026-11-02T12:00:00.000Z",
     "project": "stacknext-example",
     "timeRange": {
@@ -99,8 +101,8 @@ Every successful response adds a top-level `meta` object:
   unconnected app, an empty result or missing parent spans. Read
   `completeness.reasons`.
 - Detail responses add `meta.identifiers` (`traceId`, `errorId`,
-  `diagnosticId`, `runId`, `baselineId`, `comparisonId`, `snapshotId` and/or
-  `candidateId`).
+  `diagnosticId`, `runId`, `baselineId`, `comparisonId`, `snapshotId`,
+  `candidateId` and/or `caseId`; baseline details also carry `sourceRunId`).
 - `notes` carries short caveats such as omitted stacks, unmeasured query
   durations, findings that are not confirmed root causes, incomplete regression
   records, or snapshot data that is not live telemetry.

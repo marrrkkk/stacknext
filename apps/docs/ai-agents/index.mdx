@@ -40,8 +40,9 @@ An agent using StackNext must:
    restarts).
 9. Expect local read attribution: the MCP process sends a random session id, the
    client name/version and the tool name so a human can review the investigation
-   in the dashboard's Agents page. No query values or identifiers are captured;
-   the audit is local and can be disabled with `agents.audit: false`.
+   in the dashboard's Agents page. No query values are captured; evidence ids
+   extracted from detail routes are stored in the local audit. The audit is
+   local and can be disabled with `agents.audit: false`.
 
 ## Start here
 

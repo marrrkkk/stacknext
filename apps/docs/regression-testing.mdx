@@ -50,7 +50,7 @@ directory.
   instrumentation working.
 - Node.js 20.9 or newer.
 - `stacknext dev` running for the normal capture workflow.
-- `@playwright/test` 1.40 or newer for the fixture package.
+- `@playwright/test` >=1.40.0 &lt;2 for the fixture package.
 - Playwright browsers installed (`pnpm exec playwright install`).
 - One Playwright worker while correlation is verified per request. Use
   `--workers=1`; do not enable parallel workers for captured runs.
@@ -282,12 +282,14 @@ environment comparison checks:
 - enabled database adapters;
 - verbose tracing, fetch capture and error capture flags;
 - SDK version;
+- diagnostics rule-set version;
 - Playwright version;
 - project name.
 
 Any difference makes the comparison inconclusive by default.
 `--ignore-environment` can compute a result anyway, but it reports a warning and
-does not make the environments equivalent. For CI, store the baseline as a
+does not make the environments equivalent. A mismatched or unknown diagnostics
+rule set remains `inconclusive` even with `--ignore-environment`. For CI, store the baseline as a
 controlled artifact or copy it into the workspace at a known step. Never rely on
 a developer's local `.stacknext` directory being present on the runner.
 
