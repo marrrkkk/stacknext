@@ -52,6 +52,13 @@ export async function register() {
 
 // Only when the file does not already export an error hook:
 export const onRequestError = stackNextOnRequestError
+
+// If a hook already exists (for example Sentry's), compose instead of
+// replacing it, or StackNext never sees request errors:
+// export const onRequestError = async (...args) => {
+//   await stackNextOnRequestError(...args)
+//   return yourExistingHook(...args)
+// }
 ```
 
 If another provider owns the pipeline, StackNext cannot add a second SDK. The

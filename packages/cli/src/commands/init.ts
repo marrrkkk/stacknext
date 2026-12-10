@@ -97,6 +97,12 @@ function manualPatchSnippet(): string {
     '',
     '// At module level, if you do not already export an error hook:',
     'export const onRequestError = stackNextOnRequestError',
+    '',
+    '// If you already export one (e.g. Sentry), compose instead of replacing:',
+    '// export const onRequestError = async (...args) => {',
+    '//   await stackNextOnRequestError(...args)',
+    '//   return yourExistingHook(...args)',
+    '// }',
   ].join('\n')
 }
 
