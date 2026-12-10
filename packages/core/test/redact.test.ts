@@ -100,6 +100,16 @@ describe('redaction', () => {
     expect(JSON.stringify(result)).not.toContain('api_key=secret')
   })
 
+  it('redacts bare credential pairs in free text', () => {
+    const result = redactText('eval boom token=super-secret-demo-token hunter2')
+    expect(result).not.toContain('hunter2')
+    expect(result).not.toContain('super-secret-demo-token')
+    expect(redactText('login failed: password hunter2 rejected')).toBe(
+      'login failed: password [redacted] rejected',
+    )
+    expect(redactText('secret my-api-secret-value here')).toBe('secret [redacted] here')
+  })
+
   it('redacts standard OTel URL, token and flattened-header keys', () => {
     const result = sanitizeAttributes({
       'url.full': 'https://example.test/search?email=alice#bio',
