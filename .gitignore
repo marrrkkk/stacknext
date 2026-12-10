@@ -19,3 +19,7 @@ apps/docs/src/
 playwright-report/
 test-results/
 release/
+# Local agent/tool scratch (not source)
+.shrike/
+.freebuff/
+apps/www/.taste-skill/
