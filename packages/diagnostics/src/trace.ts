@@ -37,6 +37,8 @@ export interface TraceSpanNode {
   /** True for the request root and its descendants. */
   attributed: boolean
   phase: DiagnosticNextPhase
+  /** Classified once at build time; rules must not re-derive it per scan. */
+  category: ReturnType<typeof diagnosticSpanCategory>
 }
 
 export interface DiagnosticTraceModel {
@@ -56,13 +58,6 @@ export interface DiagnosticTraceModel {
   unattributedSpanCount: number
   clockSkewSpanIds: string[]
   deepestErrorSpan: TraceSpanNode | null
-}
-
-export interface RouteTraceStat {
-  route: string
-  method: string | null
-  routeKey: string
-  traces: DiagnosticTraceModel[]
 }
 
 export interface DiagnosticTraceIndex {
@@ -86,26 +81,19 @@ export function roundMs(value: number, digits = 1): number {
   return Math.round(value * factor) / factor
 }
 
-function sortedIntervals(intervals: Interval[]): Interval[] {
-  return intervals
-    .filter((interval) => interval.end > interval.start)
-    .sort((a, b) => a.start - b.start || a.end - b.end)
-}
-
 /** Union of clipped intervals. Overlapping child spans are counted once. */
-export function intervalUnionDuration(
+function intervalUnionDuration(
   intervals: Interval[],
   windowStart: number,
   windowEnd: number,
 ): number {
-  const clipped = sortedIntervals(
-    intervals
-      .map((interval) => ({
-        start: Math.max(windowStart, interval.start),
-        end: Math.min(windowEnd, interval.end),
-      }))
-      .filter((interval) => interval.end > interval.start),
-  )
+  const clipped: Interval[] = []
+  for (const interval of intervals) {
+    const start = Math.max(windowStart, interval.start)
+    const end = Math.min(windowEnd, interval.end)
+    if (end > start) clipped.push({ start, end })
+  }
+  clipped.sort((a, b) => a.start - b.start || a.end - b.end)
   let total = 0
   let currentStart = Number.NaN
   let currentEnd = Number.NaN
@@ -125,8 +113,10 @@ export function intervalUnionDuration(
   return Math.max(0, total)
 }
 
-export function nextPhaseForSpan(span: StackNextSpan): DiagnosticNextPhase {
-  const category = diagnosticSpanCategory(span)
+function nextPhaseForSpan(
+  span: StackNextSpan,
+  category: ReturnType<typeof diagnosticSpanCategory> = diagnosticSpanCategory(span),
+): DiagnosticNextPhase {
   if (category === 'database') return 'database'
   if (category === 'http') return 'fetch'
   if (category === 'custom') return 'custom'
@@ -158,7 +148,7 @@ export function normalizeRoute(route: string): string {
   return normalized === '' ? '/' : normalized
 }
 
-export function routeForRequest(
+function routeForRequest(
   request: RequestSummary | null,
   root: StackNextSpan | null,
 ): string | null {
@@ -170,14 +160,14 @@ export function routeForRequest(
   return path ? normalizeRoute(path) : null
 }
 
-export function methodForRequest(
+function methodForRequest(
   request: RequestSummary | null,
   root: StackNextSpan | null,
 ): string | null {
   return request?.method ?? root?.method ?? (root ? methodFromName(root.name) : null)
 }
 
-export function routeKeyFor(
+function routeKeyFor(
   route: string | null,
   method: string | null,
 ): string | null {
@@ -192,26 +182,34 @@ function isRequestRootCandidate(span: StackNextSpan): boolean {
   )
 }
 
+function compareRootCandidates(a: TraceSpanNode, b: TraceSpanNode): number {
+  return (
+    Number(a.parent !== null) - Number(b.parent !== null) ||
+    a.span.startTime - b.span.startTime ||
+    b.span.durationMs - a.span.durationMs ||
+    a.span.spanId.localeCompare(b.span.spanId)
+  )
+}
+
 function pickRequestRoot(nodes: TraceSpanNode[], request: RequestSummary | null): TraceSpanNode | null {
-  const candidates = nodes
-    .filter((node) => isRequestRootCandidate(node.span))
-    .sort(
-      (a, b) =>
-        Number(a.parent !== null) - Number(b.parent !== null) ||
-        a.span.startTime - b.span.startTime ||
-        b.span.durationMs - a.span.durationMs ||
-        a.span.spanId.localeCompare(b.span.spanId),
-    )
-  if (candidates.length === 0) return null
-  if (request) {
-    const exact = candidates.find(
-      (node) =>
-        node.span.name === request.name ||
-        (request.route !== null && node.span.nextRoute === request.route),
-    )
-    if (exact) return exact
+  // Linear equivalent of filter + sort + optional exact-match scan: track
+  // the best candidate overall and the best exact match under the same
+  // ordering, without allocating or sorting a candidate array.
+  let best: TraceSpanNode | null = null
+  let bestExact: TraceSpanNode | null = null
+  for (const node of nodes) {
+    if (!isRequestRootCandidate(node.span)) continue
+    if (!best || compareRootCandidates(node, best) < 0) best = node
+    if (
+      request &&
+      (node.span.name === request.name ||
+        (request.route !== null && node.span.nextRoute === request.route)) &&
+      (!bestExact || compareRootCandidates(node, bestExact) < 0)
+    ) {
+      bestExact = node
+    }
   }
-  return candidates[0] ?? null
+  return bestExact ?? best
 }
 
 function markAttributed(root: TraceSpanNode | null): void {
@@ -249,15 +247,19 @@ function buildTraceModel(
   const sorted = [...spans].sort(
     (a, b) => a.startTime - b.startTime || a.spanId.localeCompare(b.spanId),
   )
-  const nodes: TraceSpanNode[] = sorted.map((span) => ({
-    span,
-    parent: null,
-    children: [],
-    depth: 0,
-    selfMs: 0,
-    attributed: false,
-    phase: nextPhaseForSpan(span),
-  }))
+  const nodes: TraceSpanNode[] = sorted.map((span) => {
+    const category = diagnosticSpanCategory(span)
+    return {
+      span,
+      parent: null,
+      children: [],
+      depth: 0,
+      selfMs: 0,
+      attributed: false,
+      phase: nextPhaseForSpan(span, category),
+      category,
+    }
+  })
   const bySpanId = new Map(nodes.map((node) => [node.span.spanId, node]))
   const missingParentSpanIds = new Set<string>()
   for (const node of nodes) {
@@ -271,11 +273,8 @@ function buildTraceModel(
     node.parent = parent
     parent.children.push(node)
   }
-  for (const node of nodes) {
-    node.children.sort(
-      (a, b) => a.span.startTime - b.span.startTime || a.span.spanId.localeCompare(b.span.spanId),
-    )
-  }
+  // Children were pushed in globally sorted node order, so each children
+  // array is already sorted by (startTime, spanId); no re-sort needed.
   const root = pickRequestRoot(nodes, request)
   markAttributed(root)
   const clockSkewSpanIds: string[] = []
@@ -295,12 +294,16 @@ function buildTraceModel(
     const childDuration = intervalUnionDuration(childIntervals, windowStart, windowEnd)
     node.selfMs = Math.max(0, Math.max(0, node.span.durationMs) - childDuration)
   }
-  const startTime =
-    nodes.length > 0 ? Math.min(...nodes.map((node) => node.span.startTime)) : 0
-  const endTime =
-    nodes.length > 0
-      ? Math.max(...nodes.map((node) => node.span.endTime))
-      : startTime
+  let startTime = 0
+  let endTime = 0
+  if (nodes.length > 0) {
+    startTime = Infinity
+    endTime = -Infinity
+    for (const node of nodes) {
+      if (node.span.startTime < startTime) startTime = node.span.startTime
+      if (node.span.endTime > endTime) endTime = node.span.endTime
+    }
+  }
   const route = routeForRequest(request, root?.span ?? null)
   const method = methodForRequest(request, root?.span ?? null)
   return {
@@ -352,13 +355,12 @@ export function buildTraceIndex(snapshot: DiagnosticSnapshot): DiagnosticTraceIn
       ),
     )
   }
-  const models = [...traces.values()]
-  const requestTraces = models
-    .filter((trace) => trace.root !== null)
-    .sort((a, b) => a.startTime - b.startTime || a.traceId.localeCompare(b.traceId))
-  const tracesWithoutRequestRoot = models
-    .filter((trace) => trace.root === null)
-    .sort((a, b) => a.startTime - b.startTime || a.traceId.localeCompare(b.traceId))
+  const models = [...traces.values()].sort(
+    (a, b) => a.startTime - b.startTime || a.traceId.localeCompare(b.traceId),
+  )
+  // Filtering a sorted list preserves order within each partition.
+  const requestTraces = models.filter((trace) => trace.root !== null)
+  const tracesWithoutRequestRoot = models.filter((trace) => trace.root === null)
   return {
     traces,
     requestTraces,
@@ -372,27 +374,6 @@ export function buildTraceIndex(snapshot: DiagnosticSnapshot): DiagnosticTraceIn
     ),
     unattributedSpans: models.reduce((sum, trace) => sum + trace.unattributedSpanCount, 0),
   }
-}
-
-export function routeTraceStats(index: DiagnosticTraceIndex): Map<string, RouteTraceStat> {
-  const groups = new Map<string, RouteTraceStat>()
-  for (const trace of index.requestTraces) {
-    if (!trace.route || !trace.routeKey) continue
-    const existing = groups.get(trace.routeKey)
-    if (existing) existing.traces.push(trace)
-    else {
-      groups.set(trace.routeKey, {
-        route: trace.route,
-        method: trace.method,
-        routeKey: trace.routeKey,
-        traces: [trace],
-      })
-    }
-  }
-  for (const group of groups.values()) {
-    group.traces.sort((a, b) => a.startTime - b.startTime || a.traceId.localeCompare(b.traceId))
-  }
-  return groups
 }
 
 export function contributorsForTrace(
@@ -419,7 +400,7 @@ export function spanEvidenceForNode(node: TraceSpanNode): DiagnosticSpanEvidence
     name: safeSpanName(node.span.name),
     durationMs: roundMs(node.span.durationMs),
     selfDurationMs: roundMs(node.selfMs),
-    category: diagnosticSpanCategory(node.span),
+    category: node.category,
     status: node.span.status,
     ...(route ? { route } : {}),
     ...(node.span.nextSpanType ? { nextSpanType: node.span.nextSpanType } : {}),
@@ -435,17 +416,11 @@ export function contributorForNode(node: TraceSpanNode): DiagnosticContributor {
     traceId: node.span.traceId,
     spanId: node.span.spanId,
     label: label.length > 160 ? `${label.slice(0, 160)}…` : label,
-    category: diagnosticSpanCategory(node.span),
+    category: node.category,
     phase: node.phase,
     selfMs: roundMs(node.selfMs),
     durationMs: roundMs(node.span.durationMs),
   }
-}
-
-export function deepestErrorSpanForTrace(
-  trace: DiagnosticTraceModel,
-): TraceSpanNode | null {
-  return trace.deepestErrorSpan
 }
 
 export function median(values: number[]): number | null {
@@ -459,11 +434,17 @@ export function median(values: number[]): number | null {
 }
 
 export function maxValue(values: number[]): number | null {
-  return values.length === 0 ? null : Math.max(...values)
+  if (values.length === 0) return null
+  let best = -Infinity
+  for (const value of values) if (value > best) best = value
+  return best
 }
 
 export function minValue(values: number[]): number | null {
-  return values.length === 0 ? null : Math.min(...values)
+  if (values.length === 0) return null
+  let best = Infinity
+  for (const value of values) if (value < best) best = value
+  return best
 }
 
 export function isRequestRootNode(node: TraceSpanNode): boolean {

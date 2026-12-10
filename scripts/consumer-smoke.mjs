@@ -15,6 +15,7 @@ import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { ROOT, packPackages } from './lib/release.mjs'
+import { sendShutdown } from './lib/ipc.mjs'
 
 function option(name, fallback) {
   const index = process.argv.indexOf(name)
@@ -258,11 +259,8 @@ async function stopDev() {
   const pid = devChild.pid
   if (!pid) return
   const exited = () => devChild.exitCode !== null || devChild.signalCode !== null
-  if (devChild.connected) {
+  if (sendShutdown(devChild)) {
     try {
-      // A callback consumes asynchronous IPC channel errors so the fallback
-      // below runs instead of an unhandled 'error' event aborting the smoke.
-      devChild.send({ type: 'shutdown' }, () => {})
       await waitFor('stacknext dev to exit', exited, 20_000)
       return
     } catch {
@@ -381,23 +379,32 @@ async function main() {
 
   await startDev()
   const runtimeFile = path.join(fixtureDir, '.stacknext', 'run.json')
-  const state = await waitFor('runtime state', async () => {
-    try {
-      return JSON.parse(await readFile(runtimeFile, 'utf8'))
-    } catch {
-      return null
-    }
-  }, 60_000)
-  const auth = { authorization: `Bearer ${state.token}` }
-  await waitFor(
-    'dashboard and app',
-    async () => {
-      const ping = await fetchStatus(`${state.dashboardUrl}/api/ping`)
-      const page = await fetchStatus(`http://127.0.0.1:${appPort}/`)
-      return ping?.status === 200 && page?.status === 200
-    },
-    90_000,
-  )
+  const readState = async () =>
+    waitFor('runtime state', async () => {
+      try {
+        return JSON.parse(await readFile(runtimeFile, 'utf8'))
+      } catch {
+        return null
+      }
+    }, 60_000)
+  let state = await readState()
+  let auth = { authorization: `Bearer ${state.token}` }
+  const dashboardReady = async () => {
+    const ping = await fetchStatus(`${state.dashboardUrl}/api/ping`)
+    const page = await fetchStatus(`http://127.0.0.1:${appPort}/`)
+    return ping?.status === 200 && page?.status === 200
+  }
+  try {
+    await waitFor('dashboard and app', dashboardReady, 90_000)
+  } catch (error) {
+    // Next.js can stop the first dev run to show a security-upgrade
+    // recommendation; retrying the same command continues past it.
+    if (!devLog.includes('upgrade recommendation')) throw error
+    await startDev()
+    state = await readState()
+    auth = { authorization: `Bearer ${state.token}` }
+    await waitFor('dashboard and app', dashboardReady, 90_000)
+  }
   const dashboard = await fetchStatus(`${state.dashboardUrl}/`)
   if (!dashboard || dashboard.status !== 200) fail('dashboard HTML was not served')
   if (!dashboard.text.includes('<title>StackNext</title>')) {

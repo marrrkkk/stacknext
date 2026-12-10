@@ -5,12 +5,12 @@
 
 export type EvidenceKind = 'error' | 'trace' | 'diagnostic' | 'comparison' | 'snapshot'
 
-export interface EvidenceTarget {
+interface EvidenceTarget {
   kind: EvidenceKind
   id: string
 }
 
-export interface EvidenceExtras {
+interface EvidenceExtras {
   traceId?: string
   caseId?: string
 }

@@ -221,7 +221,7 @@ export function CollapsibleCard({
   )
 }
 
-export interface DetailsTab<T extends string> {
+interface DetailsTab<T extends string> {
   key: T
   label: string
   count?: number

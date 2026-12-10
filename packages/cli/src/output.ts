@@ -1,3 +1,5 @@
+import { formatRelativeTime as formatRelativeTimeFromCore } from '@stacknext/core'
+
 const useColor =
   process.stdout.isTTY === true &&
   process.env.NO_COLOR === undefined &&
@@ -57,11 +59,10 @@ export function formatDuration(ms: number | null): string {
   return `${minutes}m ${seconds}s`
 }
 
-export function formatRelativeTime(timestamp: number, now = Date.now()): string {
-  const delta = Math.max(0, now - timestamp)
-  if (delta < 1_000) return 'just now'
-  if (delta < 60_000) return `${Math.floor(delta / 1_000)}s ago`
-  if (delta < 3_600_000) return `${Math.floor(delta / 60_000)}m ago`
-  return `${Math.floor(delta / 3_600_000)}h ago`
+export function formatRelativeTime(
+  timestamp: number,
+  now = Date.now(),
+): string {
+  return formatRelativeTimeFromCore(timestamp, now)
 }
 

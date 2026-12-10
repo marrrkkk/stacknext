@@ -11,8 +11,9 @@ const UUID_PATTERN =
 const LONG_HEX_PATTERN = /\b[0-9a-f]{16,}\b/gi
 
 /**
- * Mirrors the diagnostics engine's `sqlFingerprint`. Keep this in sync when
- * the rule-set normalization changes; the hash is only a display identity.
+ * Mirrors the diagnostics engine's `sqlFingerprint` shape. Keep this in sync
+ * when the rule-set normalization changes; `queryShapeId` below mirrors the
+ * engine's evidence `sqlFingerprint` hash construction exactly.
  */
 export function normalizeSql(sql: string): string {
   const parts: string[] = []
@@ -271,7 +272,7 @@ export function prettySql(sql: string): string {
     .join('\n')
 }
 
-export interface QueryTitle {
+interface QueryTitle {
   operation: string
   table: string | null
   title: string
@@ -285,7 +286,7 @@ function cleanIdentifier(value: string): string {
   return value.replace(/"/g, '').replace(/^.*\./, '')
 }
 
-export function queryTables(sql: string): string[] {
+function queryTables(sql: string): string[] {
   const normalized = normalizeSql(sql)
   const tables: string[] = []
   for (const match of normalized.matchAll(TABLE_PATTERN)) {
@@ -309,7 +310,7 @@ export function queryTitle(sql: string): QueryTitle {
   }
 }
 
-export interface DurationStats {
+interface DurationStats {
   measured: number
   total: number
   min: number | null
@@ -397,15 +398,7 @@ export function groupQueriesByShape(
   }))
 }
 
-export function queryOffset(
-  query: Pick<StackNextDatabaseQuery, 'timestamp'>,
-  traceStart: number | null | undefined,
-): number | null {
-  if (traceStart === null || traceStart === undefined) return null
-  return Math.max(0, query.timestamp - traceStart)
-}
-
-export interface QueryShapeSummary {
+interface QueryShapeSummary {
   executions: number
   measured: number
   unmeasured: number
@@ -458,7 +451,7 @@ export function queryShapeSummary(
   }
 }
 
-export interface QueryTraceGroup<T extends StackNextDatabaseQuery = StackNextDatabaseQuery> {
+interface QueryTraceGroup<T extends StackNextDatabaseQuery = StackNextDatabaseQuery> {
   traceId: string | null
   route: string | null
   queries: T[]

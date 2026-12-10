@@ -60,6 +60,214 @@ export const CHANGELOG_RELEASES = [
           [
             {
               "type": "text",
+              "value": "Diagnostic findings now carry an additive, deterministic "
+            },
+            {
+              "type": "code",
+              "value": "action"
+            },
+            {
+              "type": "text",
+              "value": " pointer (route, method, representative trace, redacted query fingerprint, count and measured total) derived only from already-sanitized fields. The CLI "
+            },
+            {
+              "type": "code",
+              "value": "diagnose"
+            },
+            {
+              "type": "text",
+              "value": " command prints it as a \"next look\" line and the dashboard diagnostic detail page renders it as an actionable card; no causality is implied."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Added a bounded, ranked \"what's wrong now\" brief. Findings are deduplicated and ordered by severity, evidence status and recency (never a score), then surfaced identically in the CLI brief, the dashboard overview card and the read-only MCP "
+            },
+            {
+              "type": "code",
+              "value": "get_investigation_brief"
+            },
+            {
+              "type": "text",
+              "value": " tool as additive data."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Added "
+            },
+            {
+              "type": "code",
+              "value": "stacknext check <baseline> <candidate>"
+            },
+            {
+              "type": "text",
+              "value": ", a guided before/after verdict over two captured runs. It reuses the deterministic comparison engine, prints "
+            },
+            {
+              "type": "code",
+              "value": "verified"
+            },
+            {
+              "type": "text",
+              "value": ", "
+            },
+            {
+              "type": "code",
+              "value": "failed"
+            },
+            {
+              "type": "text",
+              "value": " or "
+            },
+            {
+              "type": "code",
+              "value": "inconclusive"
+            },
+            {
+              "type": "text",
+              "value": " with query and latency deltas, and is report-only unless "
+            },
+            {
+              "type": "code",
+              "value": "--fail-on"
+            },
+            {
+              "type": "text",
+              "value": " is set. Regression pages explain the capture → baseline → fix → check loop."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Added "
+            },
+            {
+              "type": "code",
+              "value": "stacknext quickstart"
+            },
+            {
+              "type": "text",
+              "value": " guidance to "
+            },
+            {
+              "type": "code",
+              "value": "init"
+            },
+            {
+              "type": "text",
+              "value": " and "
+            },
+            {
+              "type": "code",
+              "value": "doctor"
+            },
+            {
+              "type": "text",
+              "value": ": a single deterministic command describes the shortest path from a detected project to a live sample, with only the outstanding adapter steps listed."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Added "
+            },
+            {
+              "type": "code",
+              "value": "stacknext demo"
+            },
+            {
+              "type": "text",
+              "value": ", which serves a bounded synthetic sample in a dedicated loopback collector so the dashboard is populated on first run. Demo data is labelled, fully redacted and never written into a live project's records."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Added "
+            },
+            {
+              "type": "code",
+              "value": "stacknext case report"
+            },
+            {
+              "type": "text",
+              "value": ", a reviewable report of the evidence an agent read, the conclusion it reached and whether a deterministic verification supported it. A conclusion is labelled "
+            },
+            {
+              "type": "code",
+              "value": "verified-claim"
+            },
+            {
+              "type": "text",
+              "value": " only when a matching verification was recorded; it is never presented as a confirmed root cause."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Added opt-in redacted source hints. With "
+            },
+            {
+              "type": "code",
+              "value": "diagnostics.sourceHints: true"
+            },
+            {
+              "type": "text",
+              "value": ", a project-relative "
+            },
+            {
+              "type": "code",
+              "value": "file:line"
+            },
+            {
+              "type": "text",
+              "value": " may be derived from already-captured error stacks; absolute paths, home directories and machine identifiers fail closed. It is off by default and adds no new captured field."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Added bounded trace pinning. "
+            },
+            {
+              "type": "code",
+              "value": "stacknext pin add|remove|list"
+            },
+            {
+              "type": "text",
+              "value": " pins a trace so it survives the retention window; the registry is capped at 50, pinned state is additive metadata on reads, and MCP reports the pinned count. An opt-in "
+            },
+            {
+              "type": "code",
+              "value": "diagnostics.autoPin"
+            },
+            {
+              "type": "text",
+              "value": " policy also pins the traces behind error, slow-request and N+1 findings when a report is generated, without changing captured data."
+            }
+          ],
+          [
+            {
+              "type": "code",
+              "value": "stacknext dev"
+            },
+            {
+              "type": "text",
+              "value": " now prints a compact \"what to look at first\" line from the shared brief and refreshes it while the collector runs. The dashboard overview shows a \"Sample data\" badge for the demo collector and a copyable demo command when the live store is empty; the diagnostics list and detail pages open the next piece of evidence through the finding's action pointer."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Added a report-only visual snapshot diff on the snapshot detail page. Two frozen redacted snapshots are compared by redacted shape/count; no score is computed and neither snapshot is replayed into the live store."
+            }
+          ],
+          [
+            {
+              "type": "text",
               "value": "Added "
             },
             {
@@ -301,7 +509,55 @@ export const CHANGELOG_RELEASES = [
           [
             {
               "type": "text",
+              "value": "The landing page now follows gofunc's paper-and-ink layout: a centered hero without eyebrows or a mascot, straight edge rules, an interactive dashboard preview, a centered \"Before you start\" accordion and a mascot-free footer. A dark/light control chooses between gofunc's neutral palettes with a black or white primary button instead of a blue accent. The hero uses gofunc's Geist Inter Variable, JetBrains Mono Variable and Geist Pixel Circle fonts and font sizes, and the buttons keep its exact rounded shape, inset highlights and stacked shadows. The nav uses gofunc's static GitHub pill, a leftmost theme toggle and an \"Install\" action; the hero offers \"Install\" and \"Docs\". The dashboard remains reachable at 127.0.0.1:4400."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Dashboard buttons and accent tokens use the same black/white pairing, while the shell, sidebar, routes and layout remain unchanged."
+            }
+          ],
+          [
+            {
+              "type": "text",
               "value": "Captured text is sanitized at the MCP boundary: invisible control, bidi and zero-width characters are removed and a single text field is capped at 64,000 characters. Stored evidence is unchanged."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "The collector store now evicts, prunes and correlates in indexed time instead of rescanning retained telemetry: capacity churn past the span cap is several times faster, untraced-error correlation uses route-and-time indexes with identical winner semantics, and normalization skips provably no-op redaction and URL work. Outputs are unchanged; see "
+            },
+            {
+              "type": "code",
+              "value": "docs/architecture/invariants.md"
+            },
+            {
+              "type": "text",
+              "value": " for measurements and the property tests that pin the semantics."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Diagnostics format v2 and rule-set v3: query evidence "
+            },
+            {
+              "type": "code",
+              "value": "sqlFingerprint"
+            },
+            {
+              "type": "text",
+              "value": " is now a bounded hash of the normalized SQL shape instead of the full shape text, and the display text remains the bounded "
+            },
+            {
+              "type": "code",
+              "value": "sqlPreview"
+            },
+            {
+              "type": "text",
+              "value": ". Comparisons against baselines captured under rule-set v2 report the rule-set mismatch as inconclusive rather than comparing across rule outputs."
             }
           ],
           [
@@ -314,6 +570,18 @@ export const CHANGELOG_RELEASES = [
             {
               "type": "text",
               "value": "The dashboard bundles only the Latin Inter font subset and loads the command palette on first use, restoring headroom under the initial JavaScript budget."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Small landing-page labels and code snippets were enlarged for legibility, and the dashboard sidebar's items, icons and text were scaled up slightly without changing its width."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Tightened the landing page copy to remove filler, staged openers and AI-sounding phrasing. Claims, commands, links and privacy details are unchanged."
             }
           ],
           [
@@ -333,8 +601,33 @@ export const CHANGELOG_RELEASES = [
         ]
       },
       {
+        "title": "Removed",
+        "items": [
+          [
+            {
+              "type": "text",
+              "value": "Removed 98 index-reachable exports from internal packages that had no in-repository references (core/regression schema and option types, internal helpers, and unused public-package types). This is a breaking change for any external importer of those names and lands with the next minor release under the pre-1.0 policy; see ADR 0003 for the schedule and the one retained exception ("
+            },
+            {
+              "type": "code",
+              "value": "DiagnosticRuleSummary"
+            },
+            {
+              "type": "text",
+              "value": ", required for declaration emit). Behavior, CLI, MCP tools, and wire formats are unchanged."
+            }
+          ]
+        ]
+      },
+      {
         "title": "Fixed",
         "items": [
+          [
+            {
+              "type": "text",
+              "value": "Slow-request diagnostic details no longer interpolate a raw span name; the dominant contributor now goes through the same sanitized, bounded span-name path as sibling evidence, and database system/operation evidence fields are capped and re-sanitized in the engine."
+            }
+          ],
           [
             {
               "type": "text",

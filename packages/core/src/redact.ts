@@ -41,12 +41,36 @@ const SECRET_PATTERNS: Array<[RegExp, string]> = [
     /\b(password|passwd|pwd|secret|token|api[_-]?key)\s*[=:]\s*("[^"]*"|'[^']*'|[^\s,;&]+)/gi,
     `$1=${REDACTED}`,
   ],
+  // Bare "password <value>" pairs in error text: the credential word and the
+  // following value are both removed, so neither the hint nor the secret stays.
+  [
+    /\b(password|passwd|pwd|secret|api[_-]?key)\s+(?:"[^"]*"|'[^']*'|[^\s,;&]+)/gi,
+    `$1 ${REDACTED}`,
+  ],
+  [/\btoken\s+(?:"[^"]*"|'[^']*'|[^\s,;&]+)/gi, `token ${REDACTED}`],
+  // "token=<v> <value>": a bare value right after a redacted credential pair
+  // in the same short run is still part of the secret-bearing text.
+  [
+    /\b((?:password|passwd|pwd|secret|token|api[_-]?key)\s*[=:]\s*(?:"[^"]*"|'[^']*'|[^\s,;&]+))\s+([^\s,;&]+)/gi,
+    `$1 ${REDACTED}`,
+  ],
 ]
+
+/**
+ * Superset precheck for SECRET_PATTERNS: it matches whenever any real pattern
+ * could match, so a miss proves the ten replacements below would all be
+ * no-ops. Over-matching is safe (falls through to the exact loop); under-
+ * matching would be a leak, so every pattern's trigger tokens appear here.
+ */
+const SECRET_PRECHECK =
+  /(bearer\s|eyJ|gh[pousr]_|github_pat_|xox[baprs]-|AKIA|sk-|(?:pk|rk)_(?:live|test)_|:\/\/|password|passwd|pwd|secret|token|api[_-]?key)/i
 
 export function redactText(value: string, maxLength = MAX_STRING_LENGTH): string {
   let result = value
-  for (const [pattern, replacement] of SECRET_PATTERNS) {
-    result = result.replace(pattern, replacement)
+  if (SECRET_PRECHECK.test(result)) {
+    for (const [pattern, replacement] of SECRET_PATTERNS) {
+      result = result.replace(pattern, replacement)
+    }
   }
   if (result.length > maxLength) {
     return `${result.slice(0, maxLength)}… [truncated]`
@@ -86,8 +110,85 @@ export function sanitizeUntrustedText(
  * Removes credentials, query strings and fragments from a URL while preserving
  * enough information to identify the resource. Works with absolute and relative URLs.
  */
+const SCHEME_PREFIX = /^[A-Za-z][A-Za-z0-9+.-]*:/
+
+/** Index of the first `?` or `#`, or -1. Matches the legacy split fallback. */
+function queryFragmentCut(value: string): number {
+  const query = value.indexOf('?')
+  const fragment = value.indexOf('#')
+  if (query === -1) return fragment
+  if (fragment === -1) return query
+  return Math.min(query, fragment)
+}
+
+const SPECIAL_SCHEME_PORTS: Record<string, number> = {
+  http: 80,
+  ws: 80,
+  https: 443,
+  wss: 443,
+  ftp: 21,
+}
+/** Characters whose presence makes WHATWG URL serialization non-trivial. */
+const PATH_NEEDS_URL = /[^\x20-\x7E]|["'<>`{|}^\\%]/u
+const AUTHORITY_HOST = /^[A-Za-z0-9.-]+$/
+
+/**
+ * Manual equivalent of `new URL(value)` + clear userinfo/search/hash +
+ * toString() for canonical absolute URLs, or null when the URL parser must
+ * decide (non-canonical hosts, dot segments, escapes, opaque schemes...).
+ * Returning null always falls back to the real URL parser, so this fast path
+ * can only ever reproduce parser output for inputs it fully classifies.
+ */
+function stripAbsoluteUrlFast(value: string): string | null {
+  if (/[\t\n\r]/.test(value)) return null
+  const schemeMatch = /^([A-Za-z][A-Za-z0-9+.-]*):\/\//.exec(value)
+  if (!schemeMatch) return null
+  const scheme = schemeMatch[1]!.toLowerCase()
+  const afterScheme = value.slice(schemeMatch[0].length)
+  const authorityEnd = afterScheme.search(/[/?#]/)
+  const authority = authorityEnd === -1 ? afterScheme : afterScheme.slice(0, authorityEnd)
+  const pathAndRest = authorityEnd === -1 ? '' : afterScheme.slice(authorityEnd)
+  if (pathAndRest === '' || !pathAndRest.startsWith('/')) return null
+  const cut = queryFragmentCut(pathAndRest)
+  const path = cut === -1 ? pathAndRest : pathAndRest.slice(0, cut)
+  if (path === '' || PATH_NEEDS_URL.test(path)) return null
+  if (path.split('/').some((segment) => segment === '.' || segment === '..')) return null
+
+  const hostPort = authority.slice(authority.lastIndexOf('@') + 1)
+  if (hostPort === '' || hostPort.includes('[') || hostPort.includes('%')) return null
+  let host = hostPort
+  let portPart = ''
+  const colon = hostPort.indexOf(':')
+  if (colon !== -1) {
+    host = hostPort.slice(0, colon)
+    const portText = hostPort.slice(colon + 1)
+    if (portText !== '') {
+      if (!/^\d+$/.test(portText)) return null
+      const port = Number(portText)
+      if (port > 65535) return null
+      if (SPECIAL_SCHEME_PORTS[scheme] !== port) portPart = `:${port}`
+    }
+  }
+  if (!AUTHORITY_HOST.test(host)) return null
+  const isSpecial = scheme in SPECIAL_SCHEME_PORTS || scheme === 'file'
+  if (isSpecial) {
+    host = host.toLowerCase()
+  } else if (host !== host.toLowerCase()) {
+    return null
+  }
+  return `${scheme}://${host}${portPart}${path}`
+}
+
 export function stripUrlQuery(value: string): string {
   if (typeof value !== 'string') return value
+  if (!SCHEME_PREFIX.test(value)) {
+    // new URL() without a base always throws for scheme-less references, so
+    // the legacy catch-branch split is the exact result here.
+    const cut = queryFragmentCut(value)
+    return cut === -1 ? value : value.slice(0, cut)
+  }
+  const fast = stripAbsoluteUrlFast(value)
+  if (fast !== null) return fast
   try {
     const url = new URL(value)
     url.username = ''
@@ -96,22 +197,47 @@ export function stripUrlQuery(value: string): string {
     url.hash = ''
     return url.toString()
   } catch {
-    const withoutFragment = value.split('#', 1)[0] ?? value
-    return withoutFragment.split('?', 1)[0] ?? withoutFragment
+    const cut = queryFragmentCut(value)
+    return cut === -1 ? value : value.slice(0, cut)
   }
 }
 
-export function isSensitiveKey(key: string): boolean {
-  return SENSITIVE_KEY_PATTERN.test(key)
+interface KeyFlags {
+  redacted: boolean
+  urlLike: boolean
+}
+
+/**
+ * Attribute keys repeat across almost every span, so classify each distinct
+ * key once. The patterns are pure functions of the key; the bounded cache
+ * only memoizes their result and is cleared wholesale when full.
+ */
+const MAX_KEY_FLAG_CACHE = 4_096
+const keyFlagCache = new Map<string, KeyFlags>()
+
+function keyFlags(key: string): KeyFlags {
+  const cached = keyFlagCache.get(key)
+  if (cached) return cached
+  const flags: KeyFlags = {
+    redacted:
+      SENSITIVE_KEY_PATTERN.test(key) ||
+      HEADER_KEY_PATTERN.test(key) ||
+      URL_QUERY_KEY_PATTERN.test(key),
+    urlLike: URL_LIKE_KEY_PATTERN.test(key),
+  }
+  if (keyFlagCache.size >= MAX_KEY_FLAG_CACHE) keyFlagCache.clear()
+  keyFlagCache.set(key, flags)
+  return flags
 }
 
 function sanitizeValue(key: string, value: unknown, depth: number): unknown {
-  if (isSensitiveKey(key) || HEADER_KEY_PATTERN.test(key) || URL_QUERY_KEY_PATTERN.test(key)) {
+  const flags = keyFlags(key)
+  if (flags.redacted) {
     return REDACTED
   }
   if (value === null || value === undefined) return value
   if (typeof value === 'string') {
-    const withoutQuery = URL_LIKE_KEY_PATTERN.test(key) ? stripUrlQuery(value) : value
+    const withoutQuery = flags.urlLike ? stripUrlQuery(value) : value
     return redactText(withoutQuery)
   }
   if (typeof value === 'number') {
@@ -182,7 +308,53 @@ export function redactErrorText(value: string): string {
   return redactText(value, 64_000)
 }
 
-/** FNV-1a: stable, dependency-free fingerprint for grouping repeated errors. */
+/**
+ * Derives a bounded, project-relative `file:line` hint from an already-redacted
+ * stack frame. This is a read-time derivation over captured text, not a new
+ * captured field. It fails closed: absolute paths, user home directories and
+ * any frame it cannot confidently relativize are dropped. No source body is
+ * exposed.
+ */
+export function redactSourceHint(stack: string | undefined, projectRoot?: string): string | null {
+  if (typeof stack !== 'string' || stack.length === 0) return null
+  const frame = /(?:at\s+.*?\()?([^\s()]+\.(?:ts|tsx|js|jsx|mjs|cjs)):(\d{1,6})(?::\d{1,6})?\)?/u.exec(
+    stack,
+  )
+  if (!frame) return null
+  const rawPath = frame[1]
+  const line = frame[2]
+  if (!rawPath || !line) return null
+
+  // Reject absolute paths, home directories and Windows drive/UNC paths.
+  if (/^(?:\/|[A-Za-z]:[\\/]|\\\\|~)/u.test(rawPath)) {
+    if (!projectRoot) return null
+    const normalizedRoot = projectRoot.replace(/\\/gu, '/').replace(/\/+$/u, '')
+    const normalizedPath = rawPath.replace(/\\/gu, '/')
+    const marker = normalizedPath.indexOf(`${normalizedRoot}/`)
+    if (marker < 0) return null
+    return relativizeSourceHint(normalizedPath.slice(marker + normalizedRoot.length + 1), line)
+  }
+  return relativizeSourceHint(rawPath, line)
+}
+
+function relativizeSourceHint(relative: string, line: string): string | null {
+  // Strip a leading ./ and reject traversal or suspicious segments.
+  const cleaned = relative.replace(/^\.\//u, '')
+  if (
+    cleaned.length === 0 ||
+    cleaned.length > 300 ||
+    cleaned.includes('..') ||
+    cleaned.includes('@') ||
+    /[\\]/u.test(cleaned)
+  ) {
+    return null
+  }
+  // Only keep paths that look like project source, never machine identifiers.
+  if (!/^(?:app|src|packages|apps|pages|components|lib|utils|server|middleware)[\\/]/iu.test(cleaned) && !cleaned.includes('/')) {
+    return null
+  }
+  return `${cleaned}:${line}`
+}
 export function fingerprint(parts: Array<string | null | undefined>): string {
   const input = parts.filter((part): part is string => Boolean(part)).join('\u0000')
   let hash = 0x811c9dc5

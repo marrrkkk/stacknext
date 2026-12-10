@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { DIAGNOSTIC_RULE_IDS } from '@stacknext/core'
+import { DIAGNOSTIC_RULE_IDS, MAX_SLOW_THRESHOLD_MS } from '@stacknext/core'
 import {
   CORRELATION_STATUSES,
   STACKNEXT_BASELINE_FORMAT,
@@ -24,8 +24,8 @@ const sampleIdSchema = z.string().regex(SAMPLE_ID_PATTERN, 'invalid sample id')
 const shortText = (max: number) => z.string().min(1).max(max)
 const boundedText = (max: number) => z.string().max(max)
 
-export const databaseNameSchema = z.string().min(1).max(80)
-export const instrumentationSnapshotSchema = z
+const databaseNameSchema = z.string().min(1).max(80)
+const instrumentationSnapshotSchema = z
   .object({
     verbose: z.boolean(),
     verboseSource: z.string().min(1).max(40),
@@ -54,7 +54,7 @@ export const environmentSnapshotSchema = z
   })
   .strict()
 
-export const scenarioIdentitySchema = z
+const scenarioIdentitySchema = z
   .object({
     id: scenarioIdSchema,
     source: z.enum(['annotation', 'test-id', 'title']),
@@ -65,7 +65,7 @@ export const scenarioIdentitySchema = z
   })
   .strict()
 
-export const capturedSpanSchema = z
+const capturedSpanSchema = z
   .object({
     key: shortText(2_000),
     name: shortText(300),
@@ -77,7 +77,7 @@ export const capturedSpanSchema = z
   })
   .strict()
 
-export const capturedQuerySchema = z
+const capturedQuerySchema = z
   .object({
     key: shortText(2_000),
     shape: boundedText(500),
@@ -87,7 +87,7 @@ export const capturedQuerySchema = z
   })
   .strict()
 
-export const capturedErrorSchema = z
+const capturedErrorSchema = z
   .object({
     key: shortText(2_000),
     name: shortText(200),
@@ -96,7 +96,7 @@ export const capturedErrorSchema = z
   })
   .strict()
 
-export const capturedFindingSchema = z
+const capturedFindingSchema = z
   .object({
     key: shortText(2_000),
     ruleId: z.enum(DIAGNOSTIC_RULE_IDS),
@@ -106,7 +106,7 @@ export const capturedFindingSchema = z
   })
   .strict()
 
-export const capturedTraceSchema = z
+const capturedTraceSchema = z
   .object({
     traceId: z.string().regex(/^[0-9a-f]{32}$/i, 'invalid trace id'),
     injectedSpanId: z.string().regex(/^[0-9a-f]{16}$/i, 'invalid span id'),
@@ -126,7 +126,7 @@ export const capturedTraceSchema = z
   })
   .strict()
 
-export const correlationSchema = z
+const correlationSchema = z
   .object({
     status: z.enum(CORRELATION_STATUSES),
     reasons: z.array(z.string().max(500)).max(20),
@@ -134,7 +134,7 @@ export const correlationSchema = z
   })
   .strict()
 
-export const capturedSampleSchema = z
+const capturedSampleSchema = z
   .object({
     id: sampleIdSchema,
     status: z.enum(SAMPLE_STATUSES),
@@ -148,7 +148,7 @@ export const capturedSampleSchema = z
   })
   .strict()
 
-export const scenarioSchema = z
+const scenarioSchema = z
   .object({
     identity: scenarioIdentitySchema,
     samples: z.array(capturedSampleSchema).max(100),
@@ -158,7 +158,7 @@ export const scenarioSchema = z
   })
   .strict()
 
-export const regressionStatsSchema = z
+const regressionStatsSchema = z
   .object({
     scenarios: z.number().int().nonnegative(),
     samples: z.number().int().nonnegative(),
@@ -172,7 +172,7 @@ export const regressionStatsSchema = z
   })
   .strict()
 
-export const commandSnapshotSchema = z
+const commandSnapshotSchema = z
   .object({
     executable: shortText(200),
     args: z.array(z.string().max(500)).max(200),
@@ -182,7 +182,7 @@ export const commandSnapshotSchema = z
   })
   .strict()
 
-export const runCollectorSchema = z
+const runCollectorSchema = z
   .object({
     version: z.string().min(1).max(100),
     connected: z.boolean(),
@@ -232,15 +232,15 @@ export const comparisonOptionsSchema = z
   .object({
     minSamples: z.number().int().min(1).max(100),
     durationRegressionPct: z.number().finite().nonnegative().max(10_000),
-    durationRegressionMs: z.number().finite().nonnegative().max(600_000),
+    durationRegressionMs: z.number().finite().nonnegative().max(MAX_SLOW_THRESHOLD_MS),
     durationImprovementPct: z.number().finite().nonnegative().max(10_000),
-    durationImprovementMs: z.number().finite().nonnegative().max(600_000),
+    durationImprovementMs: z.number().finite().nonnegative().max(MAX_SLOW_THRESHOLD_MS),
     countRegressionMin: z.number().int().min(1).max(1_000),
     ignoreEnvironment: z.boolean(),
   })
   .strict()
 
-export const environmentDifferenceSchema = z
+const environmentDifferenceSchema = z
   .object({
     field: shortText(100),
     baseline: z.string().max(500),
@@ -248,7 +248,7 @@ export const environmentDifferenceSchema = z
   })
   .strict()
 
-export const regressionMetricSchema = z
+const regressionMetricSchema = z
   .object({
     queryFingerprint: shortText(2_000).optional(),
     key: shortText(2_000),
@@ -266,7 +266,7 @@ export const regressionMetricSchema = z
   })
   .strict()
 
-export const scenarioComparisonSideSchema = z
+const scenarioComparisonSideSchema = z
   .object({
     samples: z.number().int().nonnegative(),
     verifiedSamples: z.number().int().nonnegative(),
@@ -276,7 +276,7 @@ export const scenarioComparisonSideSchema = z
   })
   .strict()
 
-export const scenarioComparisonSchema = z
+const scenarioComparisonSchema = z
   .object({
     scenarioId: scenarioIdSchema,
     title: shortText(500),
@@ -327,14 +327,14 @@ export const comparisonSchema = z
   })
   .strict()
 
-export const traceReferenceSchema = z
+const traceReferenceSchema = z
   .object({
     traceId: z.string().regex(/^[0-9a-f]{32}$/i, 'invalid trace id'),
     injectedSpanId: z.string().regex(/^[0-9a-f]{16}$/i, 'invalid span id'),
   })
   .strict()
 
-export const sampleSubmissionSchema = z
+const sampleSubmissionSchema = z
   .object({
     id: sampleIdSchema,
     status: z.enum(SAMPLE_STATUSES),
@@ -372,7 +372,6 @@ export const completeRunRequestSchema = z
   })
   .strict()
 
-export type DatabaseName = z.infer<typeof databaseNameSchema>
 export type EnvironmentSnapshot = z.infer<typeof environmentSnapshotSchema>
 export type ScenarioIdentity = z.infer<typeof scenarioIdentitySchema>
 export type CapturedSpan = z.infer<typeof capturedSpanSchema>
@@ -383,7 +382,6 @@ export type CapturedTrace = z.infer<typeof capturedTraceSchema>
 export type CapturedSample = z.infer<typeof capturedSampleSchema>
 export type CapturedScenario = z.infer<typeof scenarioSchema>
 export type RegressionStats = z.infer<typeof regressionStatsSchema>
-export type CommandSnapshot = z.infer<typeof commandSnapshotSchema>
 export type TestRun = z.infer<typeof testRunSchema>
 export type Baseline = z.infer<typeof baselineSchema>
 export type ComparisonOptions = z.infer<typeof comparisonOptionsSchema>
@@ -392,7 +390,6 @@ export type RegressionMetric = z.infer<typeof regressionMetricSchema>
 export type ScenarioComparison = z.infer<typeof scenarioComparisonSchema>
 export type ComparisonSummary = z.infer<typeof comparisonSummarySchema>
 export type Comparison = z.infer<typeof comparisonSchema>
-export type TraceReference = z.infer<typeof traceReferenceSchema>
 export type SampleSubmission = z.infer<typeof sampleSubmissionSchema>
 export type CreateRunRequest = z.infer<typeof createRunRequestSchema>
 export type SubmitSampleRequest = z.infer<typeof submitSampleRequestSchema>

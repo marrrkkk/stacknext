@@ -4,9 +4,9 @@ import type { RequestSummary, TraceDetail } from './types.js'
 /** Deterministic, bounded checks over already-fetched evidence. No I/O here. */
 export const VERIFY_SAMPLE_LIMIT = 20
 
-export type VerificationOutcome = 'supported' | 'contradicted' | 'unverifiable'
+type VerificationOutcome = 'supported' | 'contradicted' | 'unverifiable'
 
-export interface VerificationCheck {
+interface VerificationCheck {
   predicate: string
   expected: unknown
   observed: unknown

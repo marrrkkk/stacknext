@@ -20,7 +20,7 @@ import { startCollector, type CollectorHandle } from '../collector/server.js'
 import { CLI_VERSION } from '../version.js'
 import { playwrightVersion, runLines } from './regression-shared.js'
 
-export interface CaptureOptions {
+interface CaptureOptions {
   name?: string
   project?: string
   attach?: boolean

@@ -43,7 +43,7 @@ export function normalizePathLike(value: string): string {
     .join('/')
 }
 
-export function normalizeSpanName(value: string): string {
+function normalizeSpanName(value: string): string {
   return normalizePathLike(value).replace(/\s+/g, ' ').trim().slice(0, 300)
 }
 
@@ -86,7 +86,7 @@ export function scenarioIdentity(input: {
   }
 }
 
-export function normalizeScenarioFile(file: string, rootDir?: string): string {
+function normalizeScenarioFile(file: string, rootDir?: string): string {
   let value = file.replace(/\\/g, '/')
   if (path.isAbsolute(value)) {
     if (rootDir) {

@@ -10,3 +10,6 @@ allowBuilds:
 overrides:
   hono: 4.13.16
   '@hono/node-server': 2.1.6
+  # One zod copy everywhere: output schemas are built with the package's zod
+  # and converted with the MCP SDK's zod; two versions throw at tools/list.
+  zod: 4.6.7

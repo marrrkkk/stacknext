@@ -23,6 +23,7 @@ import {
 } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { formatDateTime, formatNumber, formatRelative } from '../format'
+import { VerifyFixExplainer } from './RegressionScenarios'
 const LIMIT = 25
 
 function environmentLine(baseline: BaselineSummary): string {
@@ -94,6 +95,8 @@ export function BaselinesPage({
           </>
         }
       />
+
+      <VerifyFixExplainer />
 
       {state.data ? (
         <StatStrip>

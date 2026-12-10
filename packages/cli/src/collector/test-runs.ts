@@ -16,7 +16,7 @@ import {
   type TestRun,
 } from '@stacknext/regression'
 
-export interface TestRunRegistryOptions {
+interface TestRunRegistryOptions {
   slowRequestMs: number
   isConnected: () => boolean
   getDiagnosticReport: () => DiagnosticReport
@@ -25,7 +25,7 @@ export interface TestRunRegistryOptions {
   now?: () => number
 }
 
-export type SubmitSampleResult =
+type SubmitSampleResult =
   | { ok: true; sample: CapturedSample; run: TestRun }
   | { ok: false; code: 'not-found' | 'not-running' | 'duplicate-sample' }
 
@@ -179,10 +179,4 @@ export class TestRunRegistry {
     this.evictCompleted()
     return structuredClone(run)
   }
-}
-
-export function registryTraceLookup(
-  getTrace: (traceId: string) => TraceDetail | null,
-): (traceId: string) => TraceDetail | null {
-  return (traceId) => getTrace(traceId)
 }

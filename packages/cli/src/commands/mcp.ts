@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { Command } from 'commander'
 import { requireRunningState } from '../session.js'
 
-export interface McpOptions {
+interface McpOptions {
   collector?: string
   token?: string
   check?: boolean

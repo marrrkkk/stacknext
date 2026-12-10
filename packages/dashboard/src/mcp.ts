@@ -1,13 +1,13 @@
 export type McpToolGroupId = 'live' | 'diagnostics' | 'regression' | 'snapshots'
 
-export interface McpToolGroup {
+interface McpToolGroup {
   id: McpToolGroupId
   label: string
   /** Compact label used in the derived stat-tile breakdown. */
   shortLabel: string
 }
 
-export interface McpTool {
+interface McpTool {
   name: string
   group: McpToolGroupId
   purpose: string
@@ -174,7 +174,7 @@ export const SKILL_INSTALL_CLIENTS = [
   },
 ]
 
-export interface McpToolCount {
+interface McpToolCount {
   id: McpToolGroupId
   label: string
   shortLabel: string

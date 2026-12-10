@@ -32,7 +32,7 @@ export function latestConnection(
   return [...connections].sort((left, right) => right.lastSeen - left.lastSeen)[0] ?? null
 }
 
-export function statusMarker(status: RegressionStatus): string {
+function statusMarker(status: RegressionStatus): string {
   switch (status) {
     case 'regressed':
       return style.red('✗')
@@ -59,7 +59,7 @@ export function markerForRun(status: TestRun['status']): string {
   }
 }
 
-export function environmentLines(environment: EnvironmentSnapshot): string[] {
+function environmentLines(environment: EnvironmentSnapshot): string[] {
   return [
     `Node.js     ${environment.nodeVersion}${environment.nextVersion ? ` · Next.js ${environment.nextVersion}` : ''}`,
     `Platform    ${environment.platform}/${environment.arch} · ${environment.runtime}`,
@@ -69,7 +69,7 @@ export function environmentLines(environment: EnvironmentSnapshot): string[] {
   ]
 }
 
-export function scenarioLines(scenario: CapturedScenario): string[] {
+function scenarioLines(scenario: CapturedScenario): string[] {
   const verified = scenario.samples.filter(
     (sample) => sample.correlation.status === 'verified',
   ).length

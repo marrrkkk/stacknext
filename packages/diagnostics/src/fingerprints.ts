@@ -74,6 +74,16 @@ export function sqlFingerprint(sql: string): string {
   return parts.join('').trim()
 }
 
+/**
+ * Bounded identity for a normalized SQL shape: the same
+ * `fingerprint(['sql-shape', shape])` construction the dashboard uses for
+ * query-shape ids, so engine evidence and dashboard grouping agree exactly.
+ * Evidence carries this hash, never the unbounded shape text.
+ */
+export function sqlShapeFingerprint(sql: string): string {
+  return fingerprint(['sql-shape', sqlFingerprint(sql)])
+}
+
 /** Safe, bounded SQL shape used in finding evidence instead of raw SQL. */
 export function sqlPreview(sql: string, maxLength = 500): string {
   const shape = sqlFingerprint(sql)

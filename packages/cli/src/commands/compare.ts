@@ -12,9 +12,9 @@ import { detectProject } from '../project.js'
 import { CLI_VERSION } from '../version.js'
 import { comparisonLines } from './regression-shared.js'
 
-export type FailOn = 'regression' | 'inconclusive' | 'any'
+type FailOn = 'regression' | 'inconclusive' | 'any'
 
-export interface CompareOptions {
+interface CompareOptions {
   json?: boolean
   ignoreEnvironment?: boolean
   minSamples?: string
@@ -48,7 +48,7 @@ function parseFailOn(value: string | undefined): FailOn | null {
   throw new Error('Invalid --fail-on value. Use regression, inconclusive or any.')
 }
 
-export async function runCompare(
+async function runCompare(
   baselineId: string,
   candidateId: string,
   options: CompareOptions,

@@ -14,7 +14,7 @@ export function configPath(projectDir: string): string {
   return path.join(projectDir, CONFIG_FILE_NAME)
 }
 
-export async function readConfigFile(projectDir: string): Promise<unknown | null> {
+async function readConfigFile(projectDir: string): Promise<unknown | null> {
   try {
     const contents = await readFile(configPath(projectDir), 'utf8')
     try {

@@ -5,6 +5,8 @@ import {
   DIAGNOSTIC_SEVERITIES,
   DIAGNOSTIC_STATUSES,
   type DiagnosticCategory,
+  type DiagnosticAction,
+  type DiagnosticBrief,
   type DiagnosticDetailResponse,
   type DiagnosticFinding,
   type DiagnosticListResponse,
@@ -22,7 +24,7 @@ import {
 import { requireRunningState } from '../session.js'
 import { CLI_VERSION } from '../version.js'
 
-export interface DiagnoseOptions {
+interface DiagnoseOptions {
   json?: boolean
   id?: string
   traceId?: string
@@ -82,6 +84,33 @@ function findingLine(finding: DiagnosticFinding, now: number): string {
   )}`
 }
 
+function actionPointer(action: DiagnosticAction): string {
+  const parts: string[] = []
+  if (action.method && action.route) parts.push(`${action.method} ${action.route}`)
+  else if (action.route) parts.push(action.route)
+  if (action.count !== null) parts.push(`${action.count} occurrences`)
+  if (action.totalMs !== null) parts.push(`~${formatDuration(action.totalMs)} total`)
+  if (action.queryFingerprint) parts.push(`shape ${action.queryFingerprint}`)
+  const target = parts.length > 0 ? parts.join(' · ') : action.summary
+  return `open ${action.suggestedView}: ${target}`
+}
+
+function formatBrief(brief: DiagnosticBrief): string[] {
+  const lines: string[] = []
+  if (brief.items.length === 0) return lines
+  lines.push('')
+  lines.push(style.bold('What to look at first'))
+  lines.push(style.dim('Ranked by severity, evidence status, then recency — not a score.'))
+  for (const item of brief.items) {
+    const marker = severityMarker(item.severity)
+    lines.push(`  ${item.rank}. ${marker} ${style.bold(item.title)}`)
+    lines.push(style.dim(`      ${item.reason}`))
+    lines.push(`      ${style.cyan(actionPointer(item.action))}`)
+  }
+  for (const note of brief.notes.slice(0, 3)) lines.push(style.dim(`      · ${note}`))
+  return lines
+}
+
 function evidenceCount(finding: DiagnosticFinding): string {
   const counts: string[] = []
   if (finding.affectedTraceCount > 0) {
@@ -96,7 +125,7 @@ function evidenceCount(finding: DiagnosticFinding): string {
   return counts.join(', ')
 }
 
-export function formatDiagnosticList(
+function formatDiagnosticList(
   response: DiagnosticListResponse,
   now = Date.now(),
 ): string {
@@ -124,6 +153,8 @@ export function formatDiagnosticList(
     ),
   )
 
+  if (response.brief) lines.push(...formatBrief(response.brief))
+
   if (response.items.length === 0) {
     lines.push('')
     lines.push('No diagnostic findings matched the filters.')
@@ -140,6 +171,9 @@ export function formatDiagnosticList(
             `   ${counts}${counts && trace ? ' · ' : ''}${trace ? `trace ${trace}` : ''}`,
           ),
         )
+      }
+      if (finding.action) {
+        lines.push(`   ${style.cyan(actionPointer(finding.action))}`)
       }
       lines.push(style.dim(`   verify: ${finding.verification[0] ?? 'Review the evidence.'}`))
     }
@@ -188,6 +222,11 @@ export function formatDiagnosticDetail(
     ).toISOString()}`,
   )
   lines.push(`Fingerprint ${finding.fingerprint}`)
+  if (finding.action) {
+    lines.push('')
+    lines.push(style.bold('Next look'))
+    lines.push(`  ${actionPointer(finding.action)}`)
+  }
   lines.push(
     `Affected    ${finding.affectedTraceCount} trace${finding.affectedTraceCount === 1 ? '' : 's'}`,
   )
@@ -268,6 +307,7 @@ export function formatDiagnosticDetail(
         error.routeType ? `routeType ${error.routeType}` : null,
         error.renderType ? `renderType ${error.renderType}` : null,
         error.statusCode === undefined ? null : `status ${error.statusCode}`,
+        error.sourceHint ? `source ${error.sourceHint}` : null,
       ]
         .filter((entry): entry is string => Boolean(entry))
         .join(' · ')
@@ -344,7 +384,7 @@ function buildSearch(options: DiagnoseOptions): string {
   return query ? `?${query}` : ''
 }
 
-export async function runDiagnose(
+async function runDiagnose(
   options: DiagnoseOptions,
   cwd = process.cwd(),
 ): Promise<number> {

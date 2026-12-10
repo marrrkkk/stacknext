@@ -1,3 +1,4 @@
+import { DEFAULT_TRANSPORT_TIMEOUT_MS } from '@stacknext/core'
 import type { SampleSubmission, ScenarioIdentity } from '@stacknext/regression'
 
 export interface CaptureConfig {
@@ -63,7 +64,7 @@ export function resolveCaptureConfig(
     collectorUrl: url.origin,
     token,
     settleMs: positiveNumber(env.STACKNEXT_CAPTURE_SETTLE_MS, 500),
-    timeoutMs: positiveNumber(env.STACKNEXT_CAPTURE_TIMEOUT_MS, 5_000),
+    timeoutMs: positiveNumber(env.STACKNEXT_CAPTURE_TIMEOUT_MS, DEFAULT_TRANSPORT_TIMEOUT_MS),
   }
 }
 
@@ -93,7 +94,7 @@ async function request(
   return response
 }
 
-export interface TraceProbe {
+interface TraceProbe {
   found: boolean
   spanCount: number
 }

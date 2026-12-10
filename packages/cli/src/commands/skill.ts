@@ -6,7 +6,7 @@ import { printCheck, printSection, style } from '../output.js'
 
 const SKILL_DIRECTORY = 'stacknext-debugging'
 
-export const SKILL_CLIENTS = {
+const SKILL_CLIENTS = {
   opencode: {
     label: 'OpenCode',
     path: path.join('.opencode', 'skills', SKILL_DIRECTORY),
@@ -21,27 +21,27 @@ export const SKILL_CLIENTS = {
   },
 } as const
 
-export type SkillClient = keyof typeof SKILL_CLIENTS
+type SkillClient = keyof typeof SKILL_CLIENTS
 
-export interface SkillPathOptions {
+interface SkillPathOptions {
   json?: boolean
 }
 
-export interface SkillInstallOptions {
+interface SkillInstallOptions {
   client?: string
   dir?: string
   force?: boolean
   json?: boolean
 }
 
-export interface SkillUninstallOptions {
+interface SkillUninstallOptions {
   client?: string
   dir?: string
   yes?: boolean
   json?: boolean
 }
 
-export interface InstalledSkill {
+interface InstalledSkill {
   client: SkillClient
   label: string
   directory: string

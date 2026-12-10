@@ -5,11 +5,11 @@ import { style } from '../output.js'
 import { formatDuration, formatRelativeTime } from '../output.js'
 import { requireRunningState } from '../session.js'
 
-export interface StatusOptions {
+interface StatusOptions {
   json?: boolean
 }
 
-export async function runStatus(
+async function runStatus(
   options: StatusOptions,
   cwd = process.cwd(),
 ): Promise<number> {
@@ -115,6 +115,13 @@ export async function runStatus(
       `Limits: ${health.store.limits.maxSpans} spans / ${formatDuration(health.store.limits.retentionMs)} retention`,
     ),
   )
+  if (health.store.pinned > 0) {
+    console.log(
+      style.dim(
+        `Pinned  ${health.store.pinned}/${health.store.limits.maxPinnedTraces} traces survive retention (unpin with "stacknext pin remove <trace-id>")`,
+      ),
+    )
+  }
   return 0
 }
 

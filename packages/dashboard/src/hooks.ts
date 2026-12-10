@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-export interface AsyncState<T> {
+interface AsyncState<T> {
   data: T | null
   error: string | null
   loading: boolean
@@ -174,9 +174,9 @@ export function useAsync<T>(
   }
 }
 
-export type LiveStatus = 'connecting' | 'live' | 'reconnecting'
+type LiveStatus = 'connecting' | 'live' | 'reconnecting'
 
-export interface LiveState {
+interface LiveState {
   status: LiveStatus
   sequence: number
   lastEventAt: number | null

@@ -35,7 +35,7 @@ export interface StackNextTransportOptions {
   provider?: StackNextProviderMode
 }
 
-export interface TransportSnapshot {
+interface TransportSnapshot {
   queuedSpans: number
   queuedErrors: number
   queuedDatabaseQueries: number

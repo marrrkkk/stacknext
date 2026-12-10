@@ -76,6 +76,31 @@ pnpm exec stacknext capture --name "example baseline" -- pnpm exec playwright te
 pnpm exec stacknext baseline save <run-id> --name "example baseline"
 ```
 
+### Verify an N+1 fix (before → after → check)
+
+`example.n-plus-one` is a first-class before/after scenario. The route runs one
+task query per project id and deliberately repeats the ids (8 queries). With
+`STACKNEXT_EXAMPLE_N_PLUS_ONE_FIXED=1`, the same route and the same query code
+de-duplicate the ids (3 queries), so the scenario id and trace shape stay
+stable while the repeated-query count drops.
+
+```bash
+# 1. Capture the "before" sample and save it as a baseline.
+pnpm exec stacknext capture --name "n-plus-one before" -- pnpm exec playwright test --workers=1 --repeat-each=3 --grep "serves the N+1 query demo route"
+pnpm exec stacknext baseline save <before-run-id> --name "n-plus-one before"
+
+# 2. Capture the "after" sample through the same scenario id.
+STACKNEXT_EXAMPLE_N_PLUS_ONE_FIXED=1 pnpm exec stacknext capture --name "n-plus-one after" -- pnpm exec playwright test --workers=1 --repeat-each=3 --grep "serves the N+1 query demo route"
+
+# 3. Print a plain before/after verdict (report-only).
+pnpm exec stacknext check <baseline-id> <after-run-id>
+```
+
+A full automated smoke of this loop is in `scripts/verify-fix-loop.sh`. A sample
+is verified only by the injected trace id plus a server span parented to the
+injected span id; there is no time-window fallback. Use `--fail-on regression`
+to gate CI.
+
 ## Privacy
 
 Query strings, cookies, request bodies, headers and SQL parameters are never

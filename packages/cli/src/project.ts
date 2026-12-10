@@ -23,7 +23,7 @@ export interface ProjectInfo {
   devDependencies: Record<string, string>
 }
 
-export class ProjectDetectionError extends Error {
+class ProjectDetectionError extends Error {
   constructor(message: string) {
     super(message)
     this.name = 'ProjectDetectionError'
@@ -56,7 +56,7 @@ function stringRecord(value: unknown): Record<string, string> {
   return output
 }
 
-export async function detectPackageManager(dir: string): Promise<PackageManager> {
+async function detectPackageManager(dir: string): Promise<PackageManager> {
   const lockfiles: Array<[string, PackageManager]> = [
     ['pnpm-lock.yaml', 'pnpm'],
     ['yarn.lock', 'yarn'],
@@ -87,7 +87,7 @@ function parseMajor(version: string | null): number | null {
   return match?.[1] ? Number(match[1]) : null
 }
 
-export async function findInstrumentationFile(
+async function findInstrumentationFile(
   dir: string,
   srcDir: boolean,
 ): Promise<string | null> {
@@ -208,4 +208,48 @@ export function stackNextPackages(project: ProjectInfo): string[] {
     ...Object.keys(project.devDependencies),
   ])
   return [...names].filter((name) => name.startsWith('@stacknext/'))
+}
+
+export interface QuickstartPlan {
+  /** The single command that reaches a live sample from this project. */
+  command: string
+  /** Ordered, deterministic setup steps still outstanding. */
+  pending: string[]
+  /** True when no setup work remains before `dev` can serve a sample. */
+  ready: boolean
+}
+
+/**
+ * Computes the shortest deterministic path from a detected project to a live
+ * collector sample. It is a pure description — nothing here writes files — so
+ * `init`, `dev` and `doctor` can all print the same guidance.
+ */
+export function quickstartPlan(project: ProjectInfo): QuickstartPlan {
+  const pending: string[] = []
+  const cli = stackNextPackages(project).includes('@stacknext/cli')
+  const next = stackNextPackages(project).includes('@stacknext/next')
+  const install: string[] = []
+  if (!next) install.push('@stacknext/next')
+  if (!cli) install.push('@stacknext/cli')
+  if (install.length > 0) {
+    // `@stacknext/next` is imported by instrumentation.ts at runtime, so it
+    // must not be a devDependency. Only the CLI is a development tool.
+    const steps = install.map((name) =>
+      installCommand(project.packageManager, [name], name === '@stacknext/cli'),
+    )
+    pending.push(`Install packages: ${steps.join(' && ')}`)
+  }
+  if (!project.configExists) pending.push('Run `stacknext init` to write config and instrumentation.')
+  if (project.hasDrizzle) {
+    pending.push('Register createStackNextDrizzleLogger() in your db client.')
+  }
+  if (project.hasPrisma) {
+    pending.push('Call instrumentPrismaClient() after creating PrismaClient.')
+  }
+  const command = install.length > 0
+    ? `${installCommand(project.packageManager, ['@stacknext/next'], false)} && ${installCommand(project.packageManager, ['@stacknext/cli'])} && stacknext init && stacknext dev`
+    : project.configExists
+      ? 'stacknext dev'
+      : 'stacknext init && stacknext dev'
+  return { command, pending, ready: pending.length === 0 }
 }

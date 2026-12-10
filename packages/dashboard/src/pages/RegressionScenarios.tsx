@@ -1,21 +1,36 @@
 import { useEffect, useState } from 'react'
 import type {
-  Baseline,
   CapturedSample,
   CapturedScenario,
-  Comparison,
   EnvironmentSnapshot,
   RegressionMetric,
   RegressionSeverity,
   RegressionStatus,
-  RunSummary,
   TestRun,
 } from '@stacknext/regression'
-import { Badge, Card, EmptyState, KeyValue, type Tone } from '../components/ui'
+import { Badge, Banner, Card, EmptyState, KeyValue, type Tone } from '../components/ui'
 import { DurationValue, RelativeTime } from '../components/details'
 import { Icon } from '../components/Icon'
 import { formatDateTime, formatDuration, formatNumber, plural } from '../format'
 import { queryShapeId } from '../sql'
+
+/** Explains the local, deterministic capture → baseline → fix → check loop. */
+export function VerifyFixExplainer(): React.ReactElement {
+  return (
+    <Banner
+      tone="accent"
+      icon="compare"
+      title="Verify a fix locally"
+    >
+      Capture a run, save it as a baseline, apply your fix, capture a second run,
+      then run <code>stacknext check &lt;baseline&gt; &lt;candidate&gt;</code> for a
+      plain before/after verdict. A sample is verified only by the injected trace
+      id plus a server span parented to the injected span id — there is no
+      time-window fallback. Comparisons are report-only; gate CI with{' '}
+      <code>--fail-on</code>. Inconclusive is never a pass.
+    </Banner>
+  )
+}
 
 export const RUN_STATUS_TONE: Record<TestRun['status'], Tone> = {
   running: 'accent',
@@ -25,7 +40,7 @@ export const RUN_STATUS_TONE: Record<TestRun['status'], Tone> = {
   incomplete: 'warn',
 }
 
-export const CORRELATION_TONE: Record<'verified' | 'incomplete', Tone> = {
+const CORRELATION_TONE: Record<'verified' | 'incomplete', Tone> = {
   verified: 'good',
   incomplete: 'warn',
 }
@@ -489,27 +504,6 @@ export function ScenarioEvidence({
   )
 }
 
-export function runTelemetrySummary(run: TestRun, summary?: RunSummary): string {
-  const stats = summary
-    ? {
-        scenarios: summary.scenarios,
-        samples: summary.samples,
-        verifiedSamples: summary.verifiedSamples,
-        incompleteSamples: summary.incompleteSamples,
-        traces: undefined,
-      }
-    : run.stats
-  return [
-    plural(stats.scenarios, 'scenario'),
-    plural(stats.samples, 'sample'),
-    `${formatNumber(stats.verifiedSamples)} verified`,
-    `${formatNumber(stats.incompleteSamples)} incomplete`,
-    stats.traces === undefined ? null : plural(stats.traces, 'trace'),
-  ]
-    .filter(Boolean)
-    .join(' · ')
-}
-
 export function formatMetricValue(
   metric: RegressionMetric,
   value: number | null,
@@ -528,14 +522,6 @@ export function formatMetricDelta(metric: RegressionMetric): string {
       : `${sign}${formatNumber(metric.delta)}`
   const absolute = metric.delta < 0 && metric.kind === 'duration' ? `-${formatDuration(Math.abs(metric.delta))}` : delta
   return metric.percent === null ? absolute : `${absolute} (${metric.percent > 0 ? '+' : ''}${metric.percent}%)`
-}
-
-export function comparisonScope(comparison: Comparison): string {
-  return `${plural(comparison.summary.scenarios, 'scenario')} · ${formatNumber(comparison.summary.regressed)} regressed · ${formatNumber(comparison.summary.improved)} improved · ${formatNumber(comparison.summary.unchanged)} unchanged · ${formatNumber(comparison.summary.inconclusive)} inconclusive`
-}
-
-export function baselineSource(baseline: Baseline): string {
-  return baseline.sourceRunId
 }
 
 export function validationNotes(record: {

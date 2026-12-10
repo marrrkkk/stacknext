@@ -12,7 +12,7 @@ object always contains the tool payload plus a top-level `meta` object.
 
 | Argument | Type | Notes |
 | --- | --- | --- |
-| `limit` | integer 1-200 | Default 50. The collector caps it at 200. |
+| `limit` | integer 1-200 | Default 50 (`find_slow_requests` defaults to 20). The collector caps it at 200. |
 | `offset` | integer >= 0 | Use with `meta.result.nextOffset` when `hasMore` is true. |
 | `minDurationMs` | number 0-600000 | Inclusive threshold. |
 | `sort` | `recent`, `oldest`, `slowest` | List tools that support sorting. |
@@ -108,6 +108,17 @@ findings, three errors and three slow requests are returned, with no stacks, SQL
 bodies or headers. `suggestedCalls` names exact tools or prompts and minimal
 arguments derived deterministically from what was found. An empty collector
 returns empty arrays and explicit "no data" notes, never invented findings.
+
+The brief also carries two additive fields:
+
+- `brief` is the shared ranked "what's wrong now" view. Each item has a `rank`,
+  a short `reason`, and a `nextLook` pointer (`view`, `route`, `method`,
+  `traceId`, `queryFingerprint`, `count`, `totalMs`). It is deduplicated and
+  ranked by severity, evidence status and recency — not a score. The CLI
+  `diagnose`, the dashboard overview and this tool read the same aggregation.
+- `pinning` reports the bounded count of pinned traces and its cap. Pinned
+  traces survive the retention window; pin metadata is additive and never
+  changes captured data.
 
 ## get_project_summary
 
@@ -208,7 +219,7 @@ null-duration queries because they cannot be compared to a threshold.
 
 ## find_slow_requests
 
-Arguments: `minDurationMs` (default 500), `limit`.
+Arguments: `minDurationMs` (default 500), `limit` (default 20).
 
 Returns `{ items, total, limit, offset, meta }`, sorted slowest first. This is a
 convenience wrapper over `list_requests` with `sort: "slowest"` and the duration
@@ -409,3 +420,22 @@ Do not treat an empty result as a tool failure. Empty results are successful
 responses with `total: 0` and a completeness reason. Missing regression or
 snapshot records mean the MCP server has nothing saved to read; they do not
 justify creating a record from telemetry.
+
+## Relationship to Next.js DevTools MCP
+
+Next.js 16+ exposes its own read-only DevTools MCP endpoint at `/_next/mcp`.
+It reports framework runtime errors, routes, development logs and Server
+Actions. StackNext does not replace it and does not run in-process diagnostics
+inside the MCP server. Use both:
+
+- Vercel's `next-devtools-mcp` (or the framework endpoint directly) for
+  framework-reported errors, route structure and logs.
+- StackNext tools for correlated server spans, Drizzle/Prisma query evidence,
+  deterministic findings, frozen snapshots and regression verdicts.
+
+When you read Next.js DevTools MCP data, label it by provenance. It is
+framework-reported evidence, not StackNext capture. StackNext does not read or
+ingest the framework endpoint, so keep the two sources separate when you
+correlate findings: a framework-reported error and a StackNext diagnostic are
+independent observations. Absence of a framework signal is never proof of
+health.

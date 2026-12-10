@@ -7,7 +7,7 @@ import {
 } from '@stacknext/core'
 import type { EnvironmentDifference, EnvironmentSnapshot } from './schema.js'
 
-export interface BuildEnvironmentInput {
+interface BuildEnvironmentInput {
   config: StackNextConfig
   connections?: ConnectionInfo[]
   verbose?: NextOtelVerboseStatus

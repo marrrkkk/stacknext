@@ -18,6 +18,47 @@ All notable changes to StackNext are documented here. The format follows
 
 ### Added
 
+- Diagnostic findings now carry an additive, deterministic `action` pointer
+  (route, method, representative trace, redacted query fingerprint, count and
+  measured total) derived only from already-sanitized fields. The CLI `diagnose`
+  command prints it as a "next look" line and the dashboard diagnostic detail
+  page renders it as an actionable card; no causality is implied.
+- Added a bounded, ranked "what's wrong now" brief. Findings are deduplicated
+  and ordered by severity, evidence status and recency (never a score), then
+  surfaced identically in the CLI brief, the dashboard overview card and the
+  read-only MCP `get_investigation_brief` tool as additive data.
+- Added `stacknext check <baseline> <candidate>`, a guided before/after verdict
+  over two captured runs. It reuses the deterministic comparison engine, prints
+  `verified`, `failed` or `inconclusive` with query and latency deltas, and is
+  report-only unless `--fail-on` is set. Regression pages explain the
+  capture → baseline → fix → check loop.
+- Added `stacknext quickstart` guidance to `init` and `doctor`: a single
+  deterministic command describes the shortest path from a detected project to
+  a live sample, with only the outstanding adapter steps listed.
+- Added `stacknext demo`, which serves a bounded synthetic sample in a dedicated
+  loopback collector so the dashboard is populated on first run. Demo data is
+  labelled, fully redacted and never written into a live project's records.
+- Added `stacknext case report`, a reviewable report of the evidence an agent
+  read, the conclusion it reached and whether a deterministic verification
+  supported it. A conclusion is labelled `verified-claim` only when a matching
+  verification was recorded; it is never presented as a confirmed root cause.
+- Added opt-in redacted source hints. With `diagnostics.sourceHints: true`, a
+  project-relative `file:line` may be derived from already-captured error stacks;
+  absolute paths, home directories and machine identifiers fail closed. It is
+  off by default and adds no new captured field.
+- Added bounded trace pinning. `stacknext pin add|remove|list` pins a trace so it
+  survives the retention window; the registry is capped at 50, pinned state is
+  additive metadata on reads, and MCP reports the pinned count. An opt-in
+  `diagnostics.autoPin` policy also pins the traces behind error, slow-request
+  and N+1 findings when a report is generated, without changing captured data.
+- `stacknext dev` now prints a compact "what to look at first" line from the
+  shared brief and refreshes it while the collector runs. The dashboard overview
+  shows a "Sample data" badge for the demo collector and a copyable demo command
+  when the live store is empty; the diagnostics list and detail pages open the
+  next piece of evidence through the finding's action pointer.
+- Added a report-only visual snapshot diff on the snapshot detail page. Two
+  frozen redacted snapshots are compared by redacted shape/count; no score is
+  computed and neither snapshot is replayed into the live store.
 - Added `GET /api/overview`, an authenticated combined read that returns the
   summary payload and the recent request page so the dashboard refreshes every
   overview panel with one request.
@@ -61,20 +102,64 @@ All notable changes to StackNext are documented here. The format follows
 
 ### Changed
 
+- The landing page now follows gofunc's paper-and-ink layout: a centered hero
+  without eyebrows or a mascot, straight edge rules, an interactive dashboard
+  preview, a centered "Before you start" accordion and a mascot-free footer. A
+  dark/light control chooses between gofunc's neutral palettes with a black or
+  white primary button instead of a blue accent. The hero uses gofunc's Geist
+  Inter Variable, JetBrains Mono Variable and Geist Pixel Circle fonts and font
+  sizes, and the buttons keep its exact rounded shape, inset
+  highlights and stacked shadows. The nav uses gofunc's static GitHub pill, a
+  leftmost theme toggle and an "Install" action; the hero offers "Install" and
+  "Docs". The dashboard remains reachable at 127.0.0.1:4400.
+- Dashboard buttons and accent tokens use the same black/white pairing, while
+  the shell, sidebar, routes and layout remain unchanged.
 - Captured text is sanitized at the MCP boundary: invisible control, bidi and
   zero-width characters are removed and a single text field is capped at 64,000
   characters. Stored evidence is unchanged.
+- The collector store now evicts, prunes and correlates in indexed time
+  instead of rescanning retained telemetry: capacity churn past the span cap
+  is several times faster, untraced-error correlation uses route-and-time
+  indexes with identical winner semantics, and normalization skips provably
+  no-op redaction and URL work. Outputs are unchanged; see
+  `docs/architecture/invariants.md` for measurements and the property tests
+  that pin the semantics.
+- Diagnostics format v2 and rule-set v3: query evidence `sqlFingerprint` is now
+  a bounded hash of the normalized SQL shape instead of the full shape text,
+  and the display text remains the bounded `sqlPreview`. Comparisons against
+  baselines captured under rule-set v2 report the rule-set mismatch as
+  inconclusive rather than comparing across rule outputs.
 
 - Dashboard trace and database lists now coalesce live refreshes every two
   seconds and use span/query-specific refresh keys; trace rows are memoized.
   Live evidence and snapshots are unchanged.
 - The dashboard bundles only the Latin Inter font subset and loads the command
   palette on first use, restoring headroom under the initial JavaScript budget.
+- Small landing-page labels and code snippets were enlarged for legibility, and
+  the dashboard sidebar's items, icons and text were scaled up slightly without
+  changing its width.
+- Tightened the landing page copy to remove filler, staged openers and
+  AI-sounding phrasing. Claims, commands, links and privacy details are unchanged.
 - CI now enforces the dashboard performance budgets with
   `pnpm benchmark:dashboard -- --enforce`.
 
+### Removed
+
+- Removed 98 index-reachable exports from internal packages that had no
+  in-repository references (core/regression schema and option types,
+  internal helpers, and unused public-package types). This is a breaking
+  change for any external importer of those names and lands with the next
+  minor release under the pre-1.0 policy; see ADR 0003 for the schedule
+  and the one retained exception (`DiagnosticRuleSummary`, required for
+  declaration emit). Behavior, CLI, MCP tools, and wire formats are
+  unchanged.
+
 ### Fixed
 
+- Slow-request diagnostic details no longer interpolate a raw span name; the
+  dominant contributor now goes through the same sanitized, bounded span-name
+  path as sibling evidence, and database system/operation evidence fields are
+  capped and re-sanitized in the engine.
 - Aligned the website install command and `stacknext init` with the documented
   dependency split: `@stacknext/next` is a runtime dependency and
   `@stacknext/cli` a development dependency.

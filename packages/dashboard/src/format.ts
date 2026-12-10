@@ -1,3 +1,5 @@
+import { formatRelativeTime } from '@stacknext/core'
+
 export function formatDuration(ms: number | null | undefined): string {
   if (ms === null || ms === undefined || !Number.isFinite(ms)) return '—'
   if (ms < 1) return '<1 ms'
@@ -9,13 +11,7 @@ export function formatDuration(ms: number | null | undefined): string {
 }
 
 export function formatRelative(timestamp: number | null | undefined, now = Date.now()): string {
-  if (!timestamp) return '—'
-  const delta = Math.max(0, now - timestamp)
-  if (delta < 1_000) return 'just now'
-  if (delta < 60_000) return `${Math.floor(delta / 1_000)}s ago`
-  if (delta < 3_600_000) return `${Math.floor(delta / 60_000)}m ago`
-  if (delta < 86_400_000) return `${Math.floor(delta / 3_600_000)}h ago`
-  return `${Math.floor(delta / 86_400_000)}d ago`
+  return formatRelativeTime(timestamp, now)
 }
 
 export function formatTime(timestamp: number | null | undefined): string {
@@ -70,10 +66,6 @@ export function plural(count: number, singular: string, pluralForm?: string): st
 /** Human threshold label that keeps the exact stored values in the tooltip. */
 export function formatThreshold(ms: number, percent: number): string {
   return `${formatDuration(ms)} and ${formatNumber(percent)}%`
-}
-
-export function formatUptime(ms: number): string {
-  return formatDuration(ms)
 }
 
 export function formatNumber(value: number): string {
@@ -140,18 +132,11 @@ export function truncate(value: string, max = 120): string {
   return `${value.slice(0, max)}…`
 }
 
-export function statusTone(statusCode: number | null): 'good' | 'warn' | 'bad' | 'muted' {
-  if (statusCode === null) return 'muted'
-  if (statusCode >= 500) return 'bad'
-  if (statusCode >= 400) return 'warn'
-  return 'good'
-}
-
 export function errorRate(failed: number, total: number): string {
   return `${errorRateParts(failed, total).value}%`
 }
 
-export interface ValueUnit {
+interface ValueUnit {
   value: string
   unit: string | null
 }

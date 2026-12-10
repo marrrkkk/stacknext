@@ -27,7 +27,7 @@ interface CommandGroup {
   items: CommandItem[]
 }
 
-export interface CommandPaletteProps {
+interface CommandPaletteProps {
   open: boolean
   projectName: string
   theme: Theme

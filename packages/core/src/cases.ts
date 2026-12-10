@@ -8,19 +8,19 @@ export const CASE_EVIDENCE_KINDS = [
   'comparison',
   'snapshot',
 ] as const
-export const CASE_STATUSES = ['open', 'verified', 'refuted', 'abandoned'] as const
+const CASE_STATUSES = ['open', 'verified', 'refuted', 'abandoned'] as const
 
-export const caseEvidenceKindSchema = z.enum(CASE_EVIDENCE_KINDS)
-export const caseStatusSchema = z.enum(CASE_STATUSES)
+const caseEvidenceKindSchema = z.enum(CASE_EVIDENCE_KINDS)
+const caseStatusSchema = z.enum(CASE_STATUSES)
 
-export const caseEvidenceSchema = z.object({
+const caseEvidenceSchema = z.object({
   kind: caseEvidenceKindSchema,
   id: z.string().min(1).max(128),
 })
 
 const actorSchema = z.string().min(1).max(128)
 
-export const caseCreatedEventSchema = z.object({
+const caseCreatedEventSchema = z.object({
   kind: z.literal('created'),
   at: z.number().int().nonnegative(),
   actor: actorSchema,
@@ -30,28 +30,28 @@ export const caseCreatedEventSchema = z.object({
   agentSessionId: z.string().min(1).max(128).nullable().optional(),
 })
 
-export const caseEvidenceAddedEventSchema = z.object({
+const caseEvidenceAddedEventSchema = z.object({
   kind: z.literal('evidence_added'),
   at: z.number().int().nonnegative(),
   actor: actorSchema,
   evidence: caseEvidenceSchema,
 })
 
-export const caseNoteAddedEventSchema = z.object({
+const caseNoteAddedEventSchema = z.object({
   kind: z.literal('note_added'),
   at: z.number().int().nonnegative(),
   actor: actorSchema,
   text: z.string().min(1).max(2_000),
 })
 
-export const caseVerificationAddedEventSchema = z.object({
+const caseVerificationAddedEventSchema = z.object({
   kind: z.literal('verification_added'),
   at: z.number().int().nonnegative(),
   actor: actorSchema,
   verification: z.unknown(),
 })
 
-export const caseClosedEventSchema = z.object({
+const caseClosedEventSchema = z.object({
   kind: z.literal('closed'),
   at: z.number().int().nonnegative(),
   actor: actorSchema,
@@ -67,10 +67,9 @@ export const caseEventSchema = z.discriminatedUnion('kind', [
 ])
 
 export type CaseEvidenceKind = z.infer<typeof caseEvidenceKindSchema>
-export type CaseStatus = z.infer<typeof caseStatusSchema>
 export type CaseEvidence = z.infer<typeof caseEvidenceSchema>
 export type CaseEvent = z.infer<typeof caseEventSchema>
-export type CaseCreatedEvent = z.infer<typeof caseCreatedEventSchema>
+type CaseCreatedEvent = z.infer<typeof caseCreatedEventSchema>
 
 export const caseViewSchema = z.object({
   version: z.literal(CASE_FORMAT_VERSION),

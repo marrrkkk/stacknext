@@ -1,11 +1,11 @@
 import { access, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-export const AGENTS_FILE_NAME = 'AGENTS.md'
+const AGENTS_FILE_NAME = 'AGENTS.md'
 export const AGENT_RULES_BEGIN = '<!-- BEGIN STACKNEXT AGENT RULES -->'
 export const AGENT_RULES_END = '<!-- END STACKNEXT AGENT RULES -->'
 
-export interface AgentPackageDocs {
+interface AgentPackageDocs {
   name: string
   version: string
   docsPath: string
@@ -13,12 +13,12 @@ export interface AgentPackageDocs {
   role: string
 }
 
-export interface AgentRulesOptions {
+interface AgentRulesOptions {
   version: string
   packages: AgentPackageDocs[]
 }
 
-export interface AgentRulesInstallResult {
+interface AgentRulesInstallResult {
   file: string
   status: 'created' | 'appended' | 'updated' | 'unchanged'
   changed: boolean

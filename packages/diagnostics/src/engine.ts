@@ -1,3 +1,4 @@
+import { buildDiagnosticBrief } from '@stacknext/core'
 import {
   STACKNEXT_DIAGNOSTICS_FORMAT,
   STACKNEXT_DIAGNOSTICS_FORMAT_VERSION,
@@ -189,12 +190,13 @@ export function generateDiagnosticReport(
   const maxFindings = options.config.maxFindings
   const findings = evaluated.slice(0, maxFindings)
   const sample = sampleFor(snapshot, index, options)
+  const generatedAt = options.generatedAt ?? Date.now()
   return {
     format: STACKNEXT_DIAGNOSTICS_FORMAT,
     version: STACKNEXT_DIAGNOSTICS_FORMAT_VERSION,
     engineVersion: options.engineVersion ?? DIAGNOSTICS_ENGINE_VERSION,
     ruleSetVersion: STACKNEXT_DIAGNOSTICS_RULE_SET_VERSION,
-    generatedAt: options.generatedAt ?? Date.now(),
+    generatedAt,
     projectName: options.projectName,
     collectorVersion: options.collectorVersion,
     sample,
@@ -202,6 +204,7 @@ export function generateDiagnosticReport(
     findings,
     notes: buildNotes(snapshot, sample, evaluated.length, findings.length, options.config),
     limitations: [...REPORT_LIMITATIONS],
+    brief: buildDiagnosticBrief(findings, { generatedAt }),
   }
 }
 
@@ -256,6 +259,7 @@ export function listDiagnosticFindings(
     counts: countFindings(items),
     notes: report.notes,
     limitations: report.limitations,
+    brief: report.brief,
   }
 }
 
@@ -334,5 +338,6 @@ export function diagnosticOverview(
     counts: report.counts,
     topFindings: report.findings.slice(0, Math.max(1, Math.trunc(topLimit))),
     limitations: report.limitations,
+    brief: report.brief,
   }
 }

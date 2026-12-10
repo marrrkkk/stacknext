@@ -1,4 +1,5 @@
 import type { Command } from 'commander'
+import { MAX_SLOW_THRESHOLD_MS } from '@stacknext/core'
 import type {
   DiagnosticDetailResponse,
   DiagnosticFinding,
@@ -21,7 +22,7 @@ import { style } from '../output.js'
 import { detectProject } from '../project.js'
 import { requireRunningState } from '../session.js'
 
-export interface VerifyOptions {
+interface VerifyOptions {
   trace?: string
   expectStatus?: string
   route?: string
@@ -174,7 +175,7 @@ function argsFromOptions(options: VerifyOptions): CaseArgs {
   const path = routeValue(route)
   const since = sinceValue(options.since)
   const maxQueries = integerOption(options.maxQueries, '--max-queries', 0, 1_000)
-  const maxDuration = integerOption(options.maxDuration, '--max-duration', 1, 600_000)
+  const maxDuration = integerOption(options.maxDuration, '--max-duration', 1, MAX_SLOW_THRESHOLD_MS)
   if ((maxQueries === undefined) === (maxDuration === undefined)) {
     throw new Error('--route requires exactly one of --max-queries or --max-duration')
   }
@@ -239,7 +240,7 @@ async function evaluate(
   }
   return verifyMaxRequestDuration({
     route: args.route ?? '',
-    maxDurationMs: args.maxDuration ?? 600_000,
+    maxDurationMs: args.maxDuration ?? MAX_SLOW_THRESHOLD_MS,
     since: args.since ?? 0,
     requests,
     revision,

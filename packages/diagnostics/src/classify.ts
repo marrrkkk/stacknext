@@ -4,7 +4,6 @@ import {
   redactText,
   stripUrlQueryInText,
   type DiagnosticSpanCategory,
-  type DiagnosticSpanEvidence,
   type StackNextConfig,
   type StackNextSpan,
 } from '@stacknext/core'
@@ -106,21 +105,4 @@ export function safeRoute(value: string | null | undefined): string | null {
   if (!value) return null
   const sanitized = stripUrlQueryInText(redactText(value, 500))
   return sanitized.length <= 500 ? sanitized : `${sanitized.slice(0, 500)}…`
-}
-
-export function spanEvidence(
-  span: StackNextSpan,
-  category = diagnosticSpanCategory(span),
-): DiagnosticSpanEvidence {
-  const route = safeRoute(span.route)
-  return {
-    spanId: span.spanId,
-    traceId: span.traceId,
-    name: safeSpanName(span.name),
-    durationMs: Math.round(span.durationMs * 10) / 10,
-    category,
-    status: span.status,
-    ...(route ? { route } : {}),
-    ...(span.nextSpanType ? { nextSpanType: span.nextSpanType } : {}),
-  }
 }

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import {
+  MAX_SLOW_THRESHOLD_MS,
   sanitizeUntrustedText,
   type AgentClientIdentity,
   type AgentReadEvent,
@@ -15,7 +16,7 @@ const SESSION_PATTERN =
 const OPAQUE_ID_PATTERN = /^[A-Za-z0-9._:-]{1,128}$/
 const DETAIL_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/
 
-export interface AgentReadInput {
+interface AgentReadInput {
   sessionId: string
   clientName: string | null
   clientVersion: string | null
@@ -150,7 +151,7 @@ export class AgentActivityStore {
         .sort(),
       evidenceIds: input.evidenceIds.slice(0, 20),
       status: input.status,
-      durationMs: Math.max(0, Math.min(input.durationMs, 600_000)),
+      durationMs: Math.max(0, Math.min(input.durationMs, MAX_SLOW_THRESHOLD_MS)),
       at,
     }
     this.events.push(event)

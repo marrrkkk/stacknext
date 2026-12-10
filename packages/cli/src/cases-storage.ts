@@ -1,7 +1,6 @@
 import { access, chmod, mkdir, open, readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import {
-  CASE_FORMAT_VERSION,
   caseEventSchema,
   foldCaseEvents,
   redactText,
@@ -9,8 +8,8 @@ import {
   type CaseView,
 } from '@stacknext/core'
 
-export const MAX_CASES = 200
-export const MAX_EVENTS_PER_CASE = 500
+const MAX_CASES = 200
+const MAX_EVENTS_PER_CASE = 500
 export const MAX_EVIDENCE_PER_CASE = 100
 export const MAX_TITLE_LENGTH = 200
 export const MAX_NOTE_LENGTH = 2_000
@@ -155,8 +154,4 @@ export async function listCaseViews(
   }
   items.sort((a, b) => b.updatedAt - a.updatedAt)
   return { items, dropped }
-}
-
-export function caseFormatVersion(): number {
-  return CASE_FORMAT_VERSION
 }

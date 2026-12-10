@@ -176,13 +176,19 @@ export function CaseDetailPage({
           </>
         }
         actions={
-          <button
-            type="button"
-            className="button button--secondary"
-            onClick={() => onNavigate('/cases')}
-          >
-            <Icon name="chevron-right" size={14} /> All cases
-          </button>
+          <>
+            <CopyButton
+              value={`stacknext case report ${view.id}`}
+              label="Copy report command"
+            />
+            <button
+              type="button"
+              className="button button--secondary"
+              onClick={() => onNavigate('/cases')}
+            >
+              <Icon name="chevron-right" size={14} /> All cases
+            </button>
+          </>
         }
       />
 
@@ -234,6 +240,25 @@ export function CaseDetailPage({
               })}
             </ul>
           )}
+        </div>
+      </Card>
+
+      <Card
+        title="Agent audit"
+        subtitle="A reviewable account of what was read and concluded"
+        footer={
+          <span>
+            Run <code>stacknext case report {view.id}</code> for the full local
+            report. A conclusion is never a confirmed root cause.
+          </span>
+        }
+      >
+        <div className="card__inner">
+          <p className="muted">
+            This case records the evidence an agent read, the conclusion it
+            reached, and whether a deterministic verification supported it.
+            {view.agentSessionId ? ` Agent session: ${view.agentSessionId}.` : ''}
+          </p>
         </div>
       </Card>
 

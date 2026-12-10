@@ -6,7 +6,7 @@ import { redactText, stripUrlQuery } from './redact.js'
  * add entries; unknown values are treated as verbose/internal rather than
  * discarded so the explorer stays evidence-based.
  */
-export const STANDARD_NEXT_SPAN_TYPES = new Set([
+const STANDARD_NEXT_SPAN_TYPES = new Set([
   'Middleware.execute',
   'Next.request',
   'BaseServer.handleRequest',
@@ -59,7 +59,7 @@ export const SPAN_CATEGORY_LABELS: Record<StackNextSpanCategory, string> = {
   fetch: 'fetch',
 }
 
-export interface FrameworkSpanFields {
+interface FrameworkSpanFields {
   nextSpanName?: string
   nextRoute?: string
   nextPage?: string
@@ -149,7 +149,7 @@ export function isFetchSpan(
   )
 }
 
-export interface ClassifiableSpan {
+interface ClassifiableSpan {
   kind: string
   nextSpanType?: string
   parentSpanId?: string

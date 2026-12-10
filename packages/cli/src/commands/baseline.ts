@@ -13,24 +13,24 @@ import { detectProject } from '../project.js'
 import { CLI_VERSION } from '../version.js'
 import { baselineLines } from './regression-shared.js'
 
-export interface BaselineSaveOptions {
+interface BaselineSaveOptions {
   name: string
   notes?: string
   overwrite?: boolean
   json?: boolean
 }
 
-export interface BaselineListOptions {
+interface BaselineListOptions {
   json?: boolean
   limit?: string
   offset?: string
 }
 
-export interface BaselineShowOptions {
+interface BaselineShowOptions {
   json?: boolean
 }
 
-export interface BaselineRemoveOptions {
+interface BaselineRemoveOptions {
   yes?: boolean
   json?: boolean
 }
@@ -44,7 +44,7 @@ function parseInteger(value: string | undefined, fallback: number): number {
   return parsed
 }
 
-export async function runBaselineSave(
+async function runBaselineSave(
   runId: string,
   options: BaselineSaveOptions,
   cwd = process.cwd(),
@@ -73,7 +73,7 @@ export async function runBaselineSave(
   return 0
 }
 
-export async function runBaselineList(
+async function runBaselineList(
   options: BaselineListOptions,
   cwd = process.cwd(),
 ): Promise<number> {
@@ -105,7 +105,7 @@ export async function runBaselineList(
   return 0
 }
 
-export async function runBaselineShow(
+async function runBaselineShow(
   id: string,
   options: BaselineShowOptions,
   cwd = process.cwd(),
@@ -130,7 +130,7 @@ export async function runBaselineShow(
   return 0
 }
 
-export async function runBaselineRemove(
+async function runBaselineRemove(
   id: string,
   options: BaselineRemoveOptions,
   cwd = process.cwd(),

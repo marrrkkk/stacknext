@@ -11,7 +11,6 @@ export const RUN_STATUSES = [
   'interrupted',
   'incomplete',
 ] as const
-export type RunStatus = (typeof RUN_STATUSES)[number]
 
 export const SAMPLE_STATUSES = [
   'passed',
@@ -23,10 +22,8 @@ export const SAMPLE_STATUSES = [
 export type SampleStatus = (typeof SAMPLE_STATUSES)[number]
 
 export const SAMPLE_EXPECTED_STATUSES = ['passed', 'failed', 'skipped'] as const
-export type SampleExpectedStatus = (typeof SAMPLE_EXPECTED_STATUSES)[number]
 
 export const CORRELATION_STATUSES = ['verified', 'incomplete'] as const
-export type CorrelationStatus = (typeof CORRELATION_STATUSES)[number]
 
 export const REGRESSION_STATUSES = [
   'improved',
@@ -46,9 +43,7 @@ export const REGRESSION_METRIC_KINDS = [
   'error',
   'finding',
 ] as const
-export type RegressionMetricKind = (typeof REGRESSION_METRIC_KINDS)[number]
 
-export const REGRESSION_ID_PATTERN = /^(run|base|cmp)-[0-9a-f]{16}$/
 export const SCENARIO_ID_PATTERN = /^scn-[0-9a-f]{16}$/
 export const SAMPLE_ID_PATTERN = /^smp-[0-9a-f]{16}$/
 
