@@ -73,16 +73,27 @@ export function verdictFromComparison(comparison: Comparison): CheckVerdict {
         ? 'inconclusive'
         : 'verified'
   const changes: CheckChange[] = []
+  const push = (metric: RegressionMetric): void => {
+    changes.push({
+      key: metric.key,
+      label: metric.label,
+      baselineValue: metric.baselineValue,
+      candidateValue: metric.candidateValue,
+      delta: metric.delta,
+      status: metric.status,
+    })
+  }
   for (const scenario of comparison.scenarios) {
-    for (const metric of scenario.metrics.filter(isFocusMetric).slice(0, 8)) {
-      changes.push({
-        key: metric.key,
-        label: metric.label,
-        baselineValue: metric.baselineValue,
-        candidateValue: metric.candidateValue,
-        delta: metric.delta,
-        status: metric.status,
-      })
+    // A failed verdict must always show what drove it, even when the driver
+    // is a span-level metric outside the focus set.
+    const drivers =
+      status === 'failed'
+        ? scenario.metrics.filter((metric) => metric.status === 'regressed')
+        : []
+    for (const metric of drivers) push(metric)
+    const focus = scenario.metrics.filter(isFocusMetric)
+    for (const metric of focus) {
+      if (!changes.some((change) => change.key === metric.key)) push(metric)
     }
   }
   return {

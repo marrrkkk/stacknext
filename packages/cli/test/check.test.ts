@@ -75,6 +75,31 @@ describe('verdictFromComparison', () => {
   it('maps unchanged to verified with no regression', () => {
     expect(verdictFromComparison(comparison('unchanged')).status).toBe('verified')
   })
+
+  it('includes span-level regressed drivers in the failed verdict changes', () => {
+    const base = comparison('regressed')
+    const scenario = base.scenarios[0]
+    if (!scenario) throw new Error('missing scenario')
+    const spanMetric = {
+      key: 'span:GET|/|GET:framework|internal|AppRender.getBodyResult||render route (app) /[locale]',
+      label: 'Span duration: GET|/|GET',
+      kind: 'duration' as const,
+      status: 'regressed' as const,
+      severity: 'low' as const,
+      baselineValue: 138.63,
+      candidateValue: 172.524,
+      delta: 33.894,
+      percent: 24.5,
+      sampleCount: 3,
+    }
+    const verdict = verdictFromComparison({
+      ...base,
+      scenarios: [{ ...scenario, metrics: [...scenario.metrics, spanMetric] }],
+    })
+    expect(verdict.status).toBe('failed')
+    expect(verdict.changes[0]?.key).toBe(spanMetric.key)
+    expect(verdict.changes[0]?.status).toBe('regressed')
+  })
 })
 
 describe('comparisonOptionsFrom', () => {
