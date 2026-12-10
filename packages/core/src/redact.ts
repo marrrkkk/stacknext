@@ -41,14 +41,14 @@ const SECRET_PATTERNS: Array<[RegExp, string]> = [
     /\b(password|passwd|pwd|secret|token|api[_-]?key)\s*[=:]\s*("[^"]*"|'[^']*'|[^\s,;&]+)/gi,
     `$1=${REDACTED}`,
   ],
-  // Bare "password hunter2" pairs in error text: the credential word and the
+  // Bare "password <value>" pairs in error text: the credential word and the
   // following value are both removed, so neither the hint nor the secret stays.
   [
     /\b(password|passwd|pwd|secret|api[_-]?key)\s+(?:"[^"]*"|'[^']*'|[^\s,;&]+)/gi,
     `$1 ${REDACTED}`,
   ],
   [/\btoken\s+(?:"[^"]*"|'[^']*'|[^\s,;&]+)/gi, `token ${REDACTED}`],
-  // "token=<v> hunter2": a bare value right after a redacted credential pair
+  // "token=<v> <value>": a bare value right after a redacted credential pair
   // in the same short run is still part of the secret-bearing text.
   [
     /\b((?:password|passwd|pwd|secret|token|api[_-]?key)\s*[=:]\s*(?:"[^"]*"|'[^']*'|[^\s,;&]+))\s+([^\s,;&]+)/gi,
