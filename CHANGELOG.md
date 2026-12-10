@@ -14,6 +14,8 @@ All notable changes to StackNext are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-10
+
 ### Added
 
 - Diagnostic findings now carry an additive, deterministic `action` pointer
