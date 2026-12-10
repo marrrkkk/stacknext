@@ -48,6 +48,14 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES = [
   {
+    "id": "v0-19-0",
+    "version": "0.19.0",
+    "date": "2026-12-10",
+    "dateLabel": "December 10, 2026",
+    "intro": [],
+    "groups": []
+  },
+  {
     "id": "v0-18-0",
     "version": "0.18.0",
     "date": "2026-12-10",
