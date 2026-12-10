@@ -21,7 +21,7 @@ function PackageManagerIcon({ manager }: { manager: PackageManager }): React.Rea
   const Icon = PACKAGE_MANAGER_ICONS[manager]
   return (
     <Icon
-      className="mr-2 size-4 flex-none text-code-foreground max-380:hidden"
+      className="mr-2 size-4 flex-none text-[var(--landing-muted)] max-380:hidden"
       data-manager={manager}
     />
   )
@@ -137,8 +137,8 @@ export function InstallCommand({
       className={['mx-auto w-full max-w-xl text-left', className].filter(Boolean).join(' ')}
       data-slot="install-command"
     >
-      <div className="relative overflow-hidden rounded-[10px] bg-code text-sm text-code-foreground">
-        <div className="flex items-center gap-2 border-b border-white/5 px-3 py-1">
+      <div className="relative overflow-hidden rounded-[12px] border border-[var(--landing-line-2)] bg-[var(--landing-secondary)] text-sm text-[var(--landing-ink)] shadow-[0_1px_2px_rgba(23,33,58,0.06),0_8px_24px_rgba(23,33,58,0.07)]">
+        <div className="flex items-center gap-2 border-b border-[var(--landing-line)] px-3 py-1">
           <div
             className="inline-flex h-9 w-fit items-center justify-center"
             role="tablist"
@@ -162,7 +162,7 @@ export function InstallCommand({
                   aria-controls={panelId}
                   data-state={active ? 'active' : 'inactive'}
                   tabIndex={active ? 0 : -1}
-                  className="inline-flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] border border-transparent px-2 pt-0.5 pb-1 text-sm font-medium transition-[color,background-color,border-color,box-shadow] duration-150 ease-soft outline-none focus-visible:border-[#737373] focus-visible:ring-[3px] focus-visible:ring-[#737373]/50 data-[state=active]:border-white/15 data-[state=active]:bg-white/[0.045] data-[state=active]:text-[#fafafa] max-380:px-1.5"
+                  className="inline-flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] border border-transparent px-2 pt-0.5 pb-1 text-sm font-medium text-[var(--landing-muted)] outline-none hover:text-[var(--landing-ink)] focus-visible:ring-2 focus-visible:ring-[var(--landing-faint)] data-[state=active]:border-[var(--landing-line)] data-[state=active]:bg-[var(--landing-paper)] data-[state=active]:text-[var(--landing-ink)] data-[state=active]:shadow-[0_1px_2px_rgba(23,33,58,0.10)] dark:data-[state=active]:border-[var(--landing-line-2)] dark:data-[state=active]:bg-[var(--landing-line-2)] max-380:px-1.5"
                   onClick={() => select(item)}
                 >
                   {item}
@@ -174,8 +174,9 @@ export function InstallCommand({
 
         <button
           type="button"
-          className="absolute top-2 right-2 z-10 grid size-7 place-items-center rounded-[8px] bg-code opacity-70 transition-[color,background-color,opacity] duration-150 ease-soft outline-none hover:bg-code-accent/50 hover:text-[#fafafa] hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-[#737373]/50 focus-visible:opacity-100"
+          className={`absolute top-2 right-2 z-10 grid size-7 place-items-center rounded-[8px] outline-none hover:bg-[var(--landing-paper)] hover:text-[var(--landing-ink)] focus-visible:ring-2 focus-visible:ring-[var(--landing-faint)] ${copied ? 'text-emerald-500' : 'text-[var(--landing-faint)]'}`}
           onClick={copy}
+          aria-label={copied ? 'Install command copied' : 'Copy install command'}
         >
           <span className="sr-only" aria-live="polite">
             {copied ? 'Install command copied' : 'Copy install command'}
@@ -188,17 +189,17 @@ export function InstallCommand({
           role="tabpanel"
           aria-labelledby={`install-tab-${uid}-${manager}`}
           tabIndex={0}
-          className="m-0 -translate-y-px overflow-x-auto px-4 py-3.5 font-mono text-sm leading-5 text-code-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#737373] [scrollbar-width:thin]"
+          className="m-0 -translate-y-px overflow-x-auto px-4 py-3.5 font-mono text-sm leading-5 text-[var(--landing-ink)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--landing-faint)] [scrollbar-width:thin]"
         >
           <code className="block text-left font-mono text-sm leading-5 max-sm:leading-6">
             <span className="block sm:inline-block">
-              <span className="select-none">$ </span>
+              <span className="select-none text-[var(--landing-faint)]">$ </span>
               {prefix}
               <span className="sm:hidden" aria-hidden="true">
                 \
               </span>
             </span>
-            <span className="whitespace-pre-wrap text-[#fafafa]">
+            <span className="font-medium whitespace-pre-wrap text-[var(--landing-ink)]">
               {packages.split(' ').map((item, index) => (
                 <span key={item}>{index > 0 ? ` ${item}` : item}</span>
               ))}

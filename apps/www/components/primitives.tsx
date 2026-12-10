@@ -14,7 +14,7 @@ interface ButtonLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
 }
 
 const BUTTON_BASE =
-  'group inline-flex items-center justify-between whitespace-nowrap border text-[13px] font-semibold leading-none transition-[background,border-color,color,transform,box-shadow] duration-[180ms] ease-soft'
+  'group inline-flex items-center justify-between whitespace-nowrap border text-[13px] font-semibold leading-none'
 
 const BUTTON_SIZE: Record<ButtonSize, string> = {
   sm: 'h-[42px] gap-3 rounded-[12px] pl-[14px] pr-[6px]',
@@ -23,9 +23,8 @@ const BUTTON_SIZE: Record<ButtonSize, string> = {
 
 const BUTTON_VARIANT: Record<ButtonVariant, string> = {
   primary:
-    'border-white bg-[#f3f3f3] text-[#171717] shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] hover:-translate-y-px hover:bg-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_10px_30px_rgba(255,255,255,0.08)] active:translate-y-0',
-  secondary:
-    'border-[#383838] bg-[#141414] text-[#ddd] hover:-translate-y-px hover:border-[#4a4a4a] hover:bg-[#1b1b1b] active:translate-y-0',
+    'border-white bg-[#f3f3f3] text-[#171717] shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] hover:bg-white',
+  secondary: 'border-[#383838] bg-[#141414] text-[#ddd] hover:border-[#4a4a4a] hover:bg-[#1b1b1b]',
   ghost: 'h-auto border-transparent p-0 text-ink',
 }
 
@@ -68,7 +67,7 @@ export function ButtonLink({
       <span>{children}</span>
       {variant !== 'ghost' && (
         <span
-          className={`grid size-[27px] flex-none place-items-center rounded-[9px] transition-transform duration-200 ease-soft group-hover:translate-x-px group-hover:-translate-y-px ${BUTTON_ICON_VARIANT[variant]}`}
+          className={`grid size-[27px] flex-none place-items-center rounded-[9px] ${BUTTON_ICON_VARIANT[variant]}`}
           aria-hidden="true"
         >
           <ButtonIcon icon={icon} />
@@ -92,7 +91,7 @@ export function TextLink({
   return (
     <a
       className={[
-        'group inline-flex w-fit items-center gap-[6px] border-b border-transparent pb-[2px] text-[13px] font-medium text-[#d4d4d4] transition-[color,border-color] duration-[160ms] ease-soft hover:border-white/40 hover:text-white',
+        'group inline-flex w-fit items-center gap-[6px] border-b border-transparent pb-[2px] text-[13px] font-medium text-[#d4d4d4] hover:border-white/40 hover:text-white',
         className,
       ]
         .filter(Boolean)
@@ -103,19 +102,9 @@ export function TextLink({
     >
       {children}
       {external ? (
-        <ArrowUpRight
-          className="transition-transform duration-[180ms] ease-soft group-hover:translate-x-[2px] group-hover:-translate-y-[2px]"
-          width={13}
-          height={13}
-          aria-hidden
-        />
+        <ArrowUpRight width={13} height={13} aria-hidden />
       ) : (
-        <ArrowRight
-          className="transition-transform duration-[180ms] ease-soft group-hover:translate-x-[2px] group-hover:-translate-y-[2px]"
-          width={13}
-          height={13}
-          aria-hidden
-        />
+        <ArrowRight width={13} height={13} aria-hidden />
       )}
     </a>
   )
@@ -125,7 +114,7 @@ export function Eyebrow({ children, className }: { children: ReactNode; classNam
   return (
     <p
       className={[
-        'font-mono text-[12px] font-medium leading-[1.4] tracking-[0.16em] uppercase text-ink-2',
+        'font-mono text-[13px] font-medium leading-[1.4] tracking-[0.16em] uppercase text-ink-2',
         className,
       ]
         .filter(Boolean)
@@ -138,7 +127,7 @@ export function Eyebrow({ children, className }: { children: ReactNode; classNam
 
 export function LiveDot({ label }: { label?: string }): React.ReactElement {
   return (
-    <span className="inline-flex items-center gap-2 font-mono text-[11px] leading-none tracking-[0.12em] uppercase whitespace-nowrap text-ink-2">
+    <span className="inline-flex items-center gap-2 font-mono text-[12.5px] leading-none tracking-[0.12em] uppercase whitespace-nowrap text-ink-2">
       <span
         className="relative size-[5px] flex-none rounded-full bg-live shadow-[0_0_8px_rgba(74,222,128,0.55)] after:absolute after:-inset-1 after:rounded-full after:border after:border-[rgba(74,222,128,0.28)] after:content-[''] after:animate-[live-pulse_2.8s_var(--ease-soft)_infinite]"
         aria-hidden="true"
@@ -257,11 +246,11 @@ export function ProductFrame({
           <i />
           <i />
         </span>
-        <span className="overflow-hidden text-ellipsis whitespace-nowrap font-mono text-[11px] tracking-[0.1em] uppercase text-ink-2">
+        <span className="overflow-hidden text-ellipsis whitespace-nowrap font-mono text-[12.5px] tracking-[0.1em] uppercase text-ink-2">
           {label}
         </span>
         {meta && (
-          <span className="ml-auto flex items-center gap-[10px] whitespace-nowrap font-mono text-[11px] tracking-[0.1em] uppercase text-ink-3 max-720:hidden">
+          <span className="ml-auto flex items-center gap-[10px] whitespace-nowrap font-mono text-[12.5px] tracking-[0.1em] uppercase text-ink-3 max-720:hidden">
             <LiveDot />
             {meta}
           </span>
@@ -269,7 +258,7 @@ export function ProductFrame({
       </div>
       <div className="bg-[#0a0a0a]">{children}</div>
       {caption && (
-        <figcaption className="border-t border-line bg-[#090909] px-4 py-3 text-center font-mono text-[11px] tracking-[0.06em] text-ink-3 max-720:px-3 max-720:py-[10px]">
+        <figcaption className="border-t border-line bg-[#090909] px-4 py-3 text-center font-mono text-[12.5px] tracking-[0.06em] text-ink-3 max-720:px-3 max-720:py-[10px]">
           {caption}
         </figcaption>
       )}

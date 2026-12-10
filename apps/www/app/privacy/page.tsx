@@ -12,26 +12,13 @@ export const metadata: Metadata = pageMetadata({
   path: '/privacy',
 })
 
-const SECTIONS = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'collected', label: 'What is collected' },
-  { id: 'never-collected', label: 'What is never captured' },
-  { id: 'redaction', label: 'Redaction' },
-  { id: 'local-files', label: 'Local files' },
-  { id: 'network', label: 'Network boundary' },
-  { id: 'ai', label: 'AI and MCP' },
-  { id: 'website', label: 'This website' },
-  { id: 'questions', label: 'Questions' },
-] as const
 
 export default function PrivacyPage(): React.ReactElement {
   return (
     <ContentPage
-      eyebrow="Legal / Privacy"
       title="Your data stays on your machine."
       lede="StackNext is a local-first debugging tool. This page explains what the collector receives, what is redacted or dropped, where records are stored, and why nothing is uploaded."
       updated={formatUpdatedDate(POLICY_UPDATED)}
-      sections={SECTIONS}
       breadcrumb="Privacy"
       path="/privacy"
     >

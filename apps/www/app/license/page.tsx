@@ -39,24 +39,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.`
 
-const SECTIONS = [
-  { id: 'permissions', label: 'What you can do' },
-  { id: 'conditions', label: 'What you keep' },
-  { id: 'license', label: 'MIT License' },
-  { id: 'third-party', label: 'Third-party software' },
-  { id: 'trademarks', label: 'Trademarks' },
-  { id: 'contributions', label: 'Contributions' },
-  { id: 'questions', label: 'Questions' },
-] as const
 
 export default function LicensePage(): React.ReactElement {
   return (
     <ContentPage
-      eyebrow="Legal / License"
       title="MIT licensed."
       lede="StackNext is free and open source. You can use it, modify it and ship it in commercial or private products under the MIT License. Keep the copyright and permission notice, and the software comes without warranty."
       updated={formatUpdatedDate(POLICY_UPDATED)}
-      sections={SECTIONS}
       breadcrumb="License"
       path="/license"
     >

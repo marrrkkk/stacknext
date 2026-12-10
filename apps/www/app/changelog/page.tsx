@@ -28,14 +28,6 @@ export const metadata: Metadata = pageMetadata({
 
 const LATEST_RELEASE = CHANGELOG_RELEASES[0]
 
-const SECTIONS = [
-  { id: 'releases', label: 'Release notes' },
-  ...RELEASES.map((release) => ({
-    id: release.id,
-    label: `${release.version} · ${release.dateLabel}`,
-  })),
-  { id: 'subscribe', label: 'Stay current' },
-]
 
 function InlineText({
   nodes,
@@ -67,11 +59,9 @@ function InlineText({
 export default function ChangelogPage(): React.ReactElement {
   return (
     <ContentPage
-      eyebrow="Project / Changelog"
       title="Every release, in one place."
       lede="StackNext follows Semantic Versioning. This page is generated from the repository changelog, which remains the canonical record for every fix and documentation update."
       updated={LATEST_RELEASE.dateLabel}
-      sections={SECTIONS}
       breadcrumb="Changelog"
       path="/changelog"
     >

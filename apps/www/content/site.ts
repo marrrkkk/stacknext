@@ -1,17 +1,18 @@
 export const LINKS = {
+  dashboard: 'http://127.0.0.1:4400',
   github: 'https://github.com/marrrkkk/stacknext',
-  docs: 'https://stack-next.mintlify.site',
-  quickstart: 'https://stack-next.mintlify.site/getting-started/quickstart',
-  installation: 'https://stack-next.mintlify.site/installation',
-  cli: 'https://stack-next.mintlify.site/cli/commands',
-  diagnostics: 'https://stack-next.mintlify.site/guides/diagnostics',
-  regression: 'https://stack-next.mintlify.site/regression-testing',
+  docs: 'https://docs.stacknext.space',
+  quickstart: 'https://docs.stacknext.space/getting-started/quickstart',
+  installation: 'https://docs.stacknext.space/installation',
+  cli: 'https://docs.stacknext.space/cli/commands',
+  diagnostics: 'https://docs.stacknext.space/guides/diagnostics',
+  regression: 'https://docs.stacknext.space/regression-testing',
   privacy: '/privacy',
-  privacyDocs: 'https://stack-next.mintlify.site/privacy',
-  mcp: 'https://stack-next.mintlify.site/mcp',
-  snapshots: 'https://stack-next.mintlify.site/guides/snapshots',
+  privacyDocs: 'https://docs.stacknext.space/privacy',
+  mcp: 'https://docs.stacknext.space/mcp',
+  snapshots: 'https://docs.stacknext.space/guides/snapshots',
   limitations: '/limitations',
-  limitationsSource: 'https://stack-next.mintlify.site/limitations',
+  limitationsSource: 'https://docs.stacknext.space/limitations',
   npm: 'https://www.npmjs.com/package/@stacknext/cli',
   license: '/license',
   licenseFile: 'https://github.com/marrrkkk/stacknext/blob/main/LICENSE',
@@ -24,7 +25,7 @@ export const LINKS = {
 } as const
 
 export const NAV = [
-  { label: 'Product', href: '/#product' },
+  { label: 'Product', href: '/#dashboard' },
   { label: 'Docs', href: LINKS.docs },
   { label: 'GitHub', href: LINKS.github },
 ] as const
@@ -55,7 +56,7 @@ export const ACCESS_PATHS = [
     number: '01',
     title: 'Dashboard',
     description:
-      'The full sample: requests, traces, queries, errors, diagnostics, snapshots and saved runs — plus the agent sessions that read them and the cases that record conclusions.',
+      'Everything in the sample: requests, traces, queries, errors, diagnostics, snapshots and saved runs, plus the agent sessions that read them and the cases that record conclusions.',
     command: 'stacknext dev',
     href: '#tour',
     linkLabel: 'See the dashboard',
@@ -65,7 +66,7 @@ export const ACCESS_PATHS = [
     number: '02',
     title: 'CLI',
     description:
-      'Coverage, diagnostics, exports, snapshots, captures, append-only cases and deterministic verify from a terminal.',
+      'Coverage, diagnostics, exports, snapshots, captures, append-only cases and claim verification from the terminal.',
     command: 'stacknext diagnose',
     href: LINKS.cli,
     linkLabel: 'CLI reference',
@@ -75,7 +76,7 @@ export const ACCESS_PATHS = [
     number: '03',
     title: 'MCP',
     description:
-      'A read-only server for coding agents: 23 tools, 5 prompts, untrusted-data labelling, a one-call investigation brief and GET requests over loopback.',
+      'A read-only server for coding agents with 23 tools, 5 prompts, untrusted-data labelling, a one-call investigation brief and loopback GET requests.',
     command: 'stacknext mcp',
     href: LINKS.mcp,
     linkLabel: 'MCP reference',
@@ -98,12 +99,12 @@ export const TOUR: TourItem[] = [
   {
     id: 'overview',
     label: 'Overview',
-    title: 'The current sample at a glance.',
+    title: 'The current sample.',
     description:
-      'Requests, latency, database activity, errors, coverage and open findings, with the retention window always visible.',
+      'Requests, latency, database activity, errors, coverage and open findings. The retention window stays visible.',
     bullets: [
       'The store is capped, and drop counters show when it fills.',
-      'Coverage reports what this sample observed, not a score.',
+      'Coverage lists what the sample observed. There is no composite score.',
       'Updates live while the collector runs.',
     ],
     image: 'overview',
@@ -119,7 +120,7 @@ export const TOUR: TourItem[] = [
     bullets: [
       'Built from documented Next.js telemetry only.',
       'Manual span helpers preserve return values and errors.',
-      'Missing parents are reported, never guessed.',
+      'Missing parent spans are reported as missing.',
     ],
     image: 'traces',
     alt: 'StackNext trace detail view showing a request timeline, server spans and correlated errors',
@@ -133,7 +134,7 @@ export const TOUR: TourItem[] = [
       'Drizzle and Prisma events share the request timeline. SQL text is redacted, and bind parameters are never captured.',
     bullets: [
       'Repeated query shapes surface as N+1 signals.',
-      'Drizzle durations are marked unmeasured, not zero.',
+      'Drizzle query durations stay null, so they are shown as unmeasured.',
       'Slow query spans keep their documented attributes.',
     ],
     image: 'database',
@@ -147,7 +148,7 @@ export const TOUR: TourItem[] = [
     description:
       'Six rules run over the current sample: N+1 queries, slow requests, slow spans, repeated external HTTP, error fingerprints and server error responses.',
     bullets: [
-      'Findings are marked possible or observed, never confirmed root causes.',
+      'Findings are labelled possible or observed. No finding claims a confirmed root cause.',
       'Evidence is capped and re-sanitized before it is shown.',
       'Read the evidence and limits before you change code.',
     ],
@@ -160,9 +161,9 @@ export const TOUR: TourItem[] = [
     label: 'Agents',
     title: 'See what the agent actually read.',
     description:
-      'Each local MCP session gets a random id. A bounded, redacted audit shows which records it read, so a human can follow the investigation instead of trusting a summary.',
+      'Each local MCP session gets a random id. A bounded, redacted audit shows which records it read, so a human can follow the investigation.',
     bullets: [
-      'Pathnames and sorted filter keys only; no query values or bodies.',
+      'The audit records pathnames and sorted filter keys, never query values or bodies.',
       'At most 500 reads and 50 sessions, kept for 30 minutes.',
       'Audit is local and can be disabled with agents.audit: false.',
     ],
@@ -175,11 +176,11 @@ export const TOUR: TourItem[] = [
     label: 'Cases',
     title: 'Pin a hypothesis to its evidence.',
     description:
-      'Investigation cases are append-only local records. They link a claim to evidence ids and a deterministic verification result, with no write tool in MCP and no POST surface in the dashboard.',
+      'Investigation cases are append-only local records. They link a claim to evidence ids and a deterministic verification result. MCP has no write tool and the dashboard exposes no write endpoint.',
     bullets: [
       'Written with stacknext case; read by MCP and the dashboard.',
       'Verification reports supported, contradicted or unverifiable.',
-      'Unverifiable is never shown as a pass.',
+      'Unverifiable results keep that label.',
     ],
     image: 'cases',
     alt: 'StackNext case detail page showing evidence, links and a verification result',
@@ -205,43 +206,31 @@ export const TOUR: TourItem[] = [
 export const FAQS = [
   {
     question: 'Is StackNext free?',
-    answer:
-      "Yes. It's open source under MIT. There's no account, paid plan or hosted service.",
+    answer: 'Yes. MIT licensed, with no account or paid plan.',
   },
   {
     question: 'Does any data leave my machine?',
     answer:
-      "StackNext never uploads data. The collector listens on loopback and has no cloud, analytics or telemetry endpoint. If you connect a hosted coding agent over MCP, that agent's own policy applies to what it reads.",
+      'No. The collector listens on loopback and has no cloud, analytics or telemetry endpoint. An agent over MCP follows its own policy.',
   },
   {
     question: 'Which Next.js versions are supported?',
     answer:
-      'Next.js 15 and 16 with the App Router on the Node.js runtime. Edge runtime and the Pages Router are not supported.',
-  },
-  {
-    question: 'Does it replace my existing OpenTelemetry setup?',
-    answer:
-      'No. StackNext uses documented Next.js telemetry, and registerStackNext() yields to an existing OpenTelemetry provider instead of starting a second SDK.',
-  },
-  {
-    question: 'Do I need Drizzle, Prisma or Playwright?',
-    answer:
-      'No. The core install is @stacknext/cli and @stacknext/next. The Drizzle, Prisma and Playwright integrations are optional.',
+      'Next.js 15 and 16 App Router on the Node.js runtime. Edge runtime and Pages Router are not supported.',
   },
   {
     question: 'Is this a production APM?',
     answer:
-      "No. It's a local development tool with a fixed-size sample. It has no TLS, multi-user auth or production hardening.",
+      'No. It is a local development tool with a fixed-size sample and no TLS, multi-user auth or production hardening.',
   },
   {
     question: 'Does it work with AI coding agents?',
     answer:
-      'Yes. StackNext ships a read-only MCP server with 23 tools and five prompts, so agents such as Claude Code, Codex and OpenCode can query the live sample and diagnostics. Captured text is labelled untrusted, local sessions are audited, and agents can persist findings in append-only cases. Findings still come from deterministic rules, not model output, and no AI provider is bundled.',
+      'Yes. A read-only MCP server gives agents such as Claude Code, Codex and OpenCode 23 tools and five prompts. Captured text is untrusted; findings use deterministic rules.',
   },
   {
     question: 'Can I use it in CI?',
-    answer:
-      'Yes, for capture and compare workflows. Comparisons are report-only unless you pass --fail-on regression, --fail-on inconclusive or --fail-on any.',
+    answer: 'Yes, for capture and compare. Report-only unless you pass --fail-on.',
   },
 ] as const
 
@@ -260,7 +249,7 @@ export const FOOTER_GROUPS = [
   {
     label: 'Product',
     links: [
-      { label: 'Overview', href: '/#product' },
+      { label: 'Overview', href: '/#dashboard' },
       { label: 'Diagnostics', href: LINKS.diagnostics },
       { label: 'Regression', href: LINKS.regression },
       { label: 'Snapshots', href: LINKS.snapshots },

@@ -2,23 +2,12 @@ import type { Metadata } from 'next'
 import { HOME_TITLE, SITE_DESCRIPTION, pageMetadata } from '@/content/metadata'
 import { faqJsonLd } from '@/content/structured-data'
 import { JsonLd } from '@/components/json-ld'
-import { ProductTour } from '@/components/product-tour'
-import { RevealProvider } from '@/components/reveal'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
-import { SectionHead } from '@/components/primitives'
-import { Hero } from '@/components/sections/hero'
-import { frameClass, sectionClass, skipLinkClass } from '@/components/styles'
-import {
-  Access,
-  Compatibility,
-  Cta,
-  Faq,
-  Masthead,
-  Privacy,
-  Product,
-  Setup,
-} from '@/components/sections/landing-sections'
+import { LandingMcp } from '@/components/landing/mcp-section'
+import { Dashboard, Faq, Hero } from '@/components/landing/sections'
+import { landingFrameClass, landingPageClass } from '@/components/styles'
+import './preview.css'
 
 export const metadata: Metadata = pageMetadata({
   title: { absolute: HOME_TITLE },
@@ -29,42 +18,18 @@ export const metadata: Metadata = pageMetadata({
 
 export default function Page(): React.ReactElement {
   return (
-    <>
-      <a className={skipLinkClass} href="#main">
-        Skip to content
-      </a>
-      <SiteHeader />
-      <main id="main">
-        <div className={frameClass}>
+    <div className={landingPageClass}>
+      <div className={landingFrameClass}>
+        <SiteHeader />
+        <main id="main">
           <Hero />
-          <Compatibility />
-          <Product />
-          <Masthead />
-          <Access />
-          <section className={sectionClass} id="tour" aria-labelledby="tour-title">
-            <SectionHead
-              label="04 / Dashboard"
-              id="tour-title"
-              title={
-                <>
-                  A tour of the
-                  <br />
-                  dashboard.
-                </>
-              }
-              lede="Every screenshot here is a real capture from the example app."
-            />
-            <ProductTour />
-          </section>
-          <Setup />
-          <Privacy />
+          <Dashboard />
+          <LandingMcp />
           <Faq />
-          <Cta />
-        </div>
-        <JsonLd data={faqJsonLd()} />
-      </main>
-      <SiteFooter />
-      <RevealProvider />
-    </>
+        </main>
+        <SiteFooter />
+      </div>
+      <JsonLd data={faqJsonLd()} />
+    </div>
   )
 }

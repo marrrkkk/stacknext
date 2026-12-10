@@ -2,6 +2,8 @@
 
 Scope: the private StackNext marketing website. Read the root
 [`AGENTS.md`](../../AGENTS.md) first; repository-wide rules still apply.
+Design direction lives in [DESIGN.md](DESIGN.md); run/deploy notes live in
+[README.md](README.md).
 
 ## What this app is
 
@@ -34,8 +36,24 @@ repository and is not part of the StackNext runtime.
   the route's visible content and metadata. Nested routes use slash-separated
   keys. `pageMetadata()` only links the image when `NEXT_PUBLIC_SITE_URL` is
   set.
-- Keep the dark-only design system and existing brand assets consistent. Do not
-  introduce a second product name or logo.
+- Keep the dark/light paper-and-ink design system and existing brand assets
+  consistent. Do not introduce a second product name, logo or accent colour.
+  The tokens, typography and component rules are in [DESIGN.md](DESIGN.md).
+- Styles: Tailwind first, in the components (`app/globals.css` is the
+  Tailwind entry, with `dark:` bound to `html[data-theme='dark']`). Page
+  chrome (header, hero, sections, FAQ, footer, install command) is
+  Tailwind utilities only. The remaining CSS is fonts/tokens plus the
+  dashboard-preview mock system, in focused modules under `app/styles/`,
+  imported in cascade order by the barrel `app/landing.css`. Never
+  reintroduce per-page CSS for chrome or a single monolith stylesheet;
+  keep each remaining module focused and under roughly 700 lines.
+  Relative `url(...)` paths resolve from the module's directory.
+- Dark mode changes colours only: identical geometry, radius and shadow
+  shapes in both themes, with soft low-contrast dark borders. See the
+  token table and nav-pill rules in [DESIGN.md](DESIGN.md).
+- Copy follows the anti-slop rules in [DESIGN.md](DESIGN.md): no em dashes
+  in rendered copy, no buzzwords or borrowed aphorism headlines, every
+  claim evidenced and within the supported surface above.
 
 ## Verification
 

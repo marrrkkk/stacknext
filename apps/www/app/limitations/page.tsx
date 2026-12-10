@@ -12,29 +12,13 @@ export const metadata: Metadata = pageMetadata({
   path: '/limitations',
 })
 
-const SECTIONS = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'runtime', label: 'Runtime and framework' },
-  { id: 'tracing', label: 'Trace coverage' },
-  { id: 'coverage', label: 'Instrumentation coverage' },
-  { id: 'diagnostics', label: 'Diagnostics' },
-  { id: 'regression', label: 'Regression testing' },
-  { id: 'snapshots', label: 'Saved snapshots' },
-  { id: 'databases', label: 'Databases' },
-  { id: 'storage', label: 'Storage and scale' },
-  { id: 'privacy', label: 'Privacy and security' },
-  { id: 'agents', label: 'Coding agents' },
-  { id: 'operations', label: 'Operations' },
-] as const
 
 export default function LimitationsPage(): React.ReactElement {
   return (
     <ContentPage
-      eyebrow="Product / Limitations"
       title="What StackNext does not do."
       lede="StackNext is a local development tool, not a production APM. These are intentional boundaries, not claims of completeness. Read them before treating a sample, finding or comparison as proof."
       updated={formatUpdatedDate(POLICY_UPDATED)}
-      sections={SECTIONS}
       breadcrumb="Limitations"
       path="/limitations"
     >

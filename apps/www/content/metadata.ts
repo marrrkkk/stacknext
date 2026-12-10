@@ -5,7 +5,7 @@ export const SITE_NAME = 'StackNext'
 export const HOME_TITLE = 'StackNext: local debugging for Next.js'
 
 export const SITE_DESCRIPTION =
-  'Open-source Next.js debugging: trace requests, watch what a coding agent reads, and verify its conclusion against local spans, queries, errors and diagnostics.'
+  'Local debugging for Next.js. StackNext records requests, queries, and errors on your machine. Coding agents read the same sample through MCP or the CLI.'
 
 /**
  * Optional deployed origin. Without it, canonical URLs, sitemap entries and

@@ -1,0 +1,5 @@
+/* Landing stylesheet barrel. Page chrome styles live in Tailwind utilities
+   in the components; only fonts/tokens remain here on every page. The
+   dashboard preview mock styles are home-only (see preview.css).
+   See DESIGN.md and AGENTS.md in this directory. */
+@import "./styles/foundations.css";

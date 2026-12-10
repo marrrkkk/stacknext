@@ -11,17 +11,17 @@ const PRODUCT_POINTS = [
   {
     number: '01',
     title: 'Collect',
-    body: 'Next.js emits spans for routes, renders and fetches. StackNext picks them up and adds Drizzle or Prisma query events and server errors.',
+    body: 'Next.js emits spans for routes, renders and fetches. StackNext collects them, then adds Drizzle or Prisma query events and server errors.',
   },
   {
     number: '02',
     title: 'Correlate',
-    body: 'Queries and errors are attached to the request that produced them, so a slow route leads to the span or query inside it.',
+    body: 'StackNext attaches queries and errors to the request that produced them, so a slow route leads to the span or query inside it.',
   },
   {
     number: '03',
     title: 'Inspect',
-    body: 'Open a request in the dashboard and move from route to span to query. MCP agents read the same evidence, and a human can watch what they inspected.',
+    body: 'Open a request in the dashboard and move from route to span to query. MCP agents read the same evidence, and a human can see what they inspected.',
   },
 ] as const
 
@@ -33,7 +33,7 @@ export function Compatibility(): React.ReactElement {
         data-reveal
       >
         <Eyebrow>Works with your existing stack</Eyebrow>
-        <p className="text-right text-[12.5px] text-ink-3 max-720:text-left">
+        <p className="text-right text-[13.5px] text-ink-3 max-720:text-left">
           Adapters for Drizzle, Prisma and Playwright are optional.
         </p>
       </div>
@@ -49,7 +49,7 @@ export function Compatibility(): React.ReactElement {
             <span className="whitespace-nowrap text-[13.5px] font-medium text-[#d6d6d6] max-720:text-[13px] max-560:whitespace-normal">
               {item.label}
             </span>
-            <small className="font-mono text-[11px] tracking-[0.11em] uppercase text-ink-3">
+            <small className="font-mono text-[12.5px] tracking-[0.11em] uppercase text-ink-3">
               {item.note}
             </small>
           </li>
@@ -72,7 +72,7 @@ export function Product(): React.ReactElement {
             through the stack.
           </>
         }
-        lede="Next.js already emits the spans. StackNext adds query events and errors, then ties everything to the request that produced it. The result is a fixed-size sample that stays in memory."
+        lede="Next.js already emits the spans. StackNext adds query events and errors, then ties them to the request that produced them. The sample is fixed-size and stays in memory."
       />
 
       <div className="flow-root" data-reveal>
@@ -88,7 +88,7 @@ export function Product(): React.ReactElement {
             key={point.number}
             className="pr-8 pt-6 [&+&]:border-l [&+&]:border-line [&+&]:pl-8 max-1040:pr-[22px] max-1040:[&+&]:pl-[22px] max-860:py-5 max-860:pr-0 max-860:[&+&]:border-l-0 max-860:[&+&]:border-t max-860:[&+&]:border-line max-860:[&+&]:pl-0"
           >
-            <span className="mb-[18px] block font-pixel text-[12px] tracking-[0.08em] text-ink-3 max-860:mb-[10px]">
+            <span className="mb-[18px] block font-pixel text-[13px] tracking-[0.08em] text-ink-3 max-860:mb-[10px]">
               {point.number}
             </span>
             <h3 className="text-[17px] font-medium tracking-[-0.015em]">{point.title}</h3>
@@ -108,7 +108,7 @@ export function Masthead(): React.ReactElement {
         data-reveal
       >
         <Eyebrow>02 / System</Eyebrow>
-        <div className="flex flex-wrap items-center gap-[18px] font-mono text-[11px] tracking-[0.12em] uppercase text-ink-3 max-720:gap-3 max-560:[&_span_span]:hidden">
+        <div className="flex flex-wrap items-center gap-[18px] font-mono text-[12.5px] tracking-[0.12em] uppercase text-ink-3 max-720:gap-3 max-560:[&_span_span]:hidden">
           <LiveDot label="One Node process" />
           <span className="max-560:hidden">127.0.0.1:4400</span>
           <span className="max-560:hidden">Memory only</span>
@@ -141,7 +141,7 @@ export function Masthead(): React.ReactElement {
           className="max-w-[54ch] text-pretty text-[clamp(0.94rem,1.1vw,1.02rem)] leading-[1.65] text-ink-2"
           data-reveal
         >
-          It listens on loopback, keeps a fixed-size window in memory, and writes runs,
+          It listens on loopback, keeps a fixed-size window in memory and writes runs,
           baselines, comparisons and snapshots under .stacknext. There is no backend to
           deploy.
         </p>
@@ -153,7 +153,7 @@ export function Masthead(): React.ReactElement {
             className="grid grid-cols-[minmax(140px,0.34fr)_minmax(0,1fr)] gap-6 border-b border-line py-[15px] max-720:grid-cols-1 max-720:gap-[5px] max-720:py-[13px]"
             key={spec.label}
           >
-            <dt className="font-mono text-[11px] tracking-[0.14em] uppercase text-ink-3">
+            <dt className="font-mono text-[12.5px] tracking-[0.14em] uppercase text-ink-3">
               {spec.label}
             </dt>
             <dd className="justify-self-end text-right text-[13.5px] text-[#d0d0d0] max-720:justify-self-start max-720:text-left">
@@ -179,7 +179,7 @@ export function Access(): React.ReactElement {
             you work.
           </>
         }
-        lede="The dashboard, CLI and MCP server all read the same local sample. Start in the browser, script a check, hand the data to your coding agent, then verify what it concluded."
+        lede="The dashboard, CLI and MCP server read the same local sample. Start in the browser, script a check, or hand the data to a coding agent and check what it concluded."
       />
 
       <div className="grid grid-cols-3 gap-[14px] max-940:grid-cols-1" data-reveal>
@@ -194,7 +194,7 @@ export function Access(): React.ReactElement {
               rel={external ? 'noreferrer' : undefined}
             >
               <div className="flex items-start justify-between gap-4">
-                <span className="font-pixel text-[12px] tracking-[0.08em] text-ink-3">
+                <span className="font-pixel text-[13px] tracking-[0.08em] text-ink-3">
                   {item.number}
                 </span>
                 <span className="grid size-[38px] place-items-center rounded-full border border-line-2 bg-[#0e0e0e] text-[#cfcfcf]">
@@ -207,7 +207,7 @@ export function Access(): React.ReactElement {
               <p className="mt-[10px] flex-1 text-[13.5px] leading-[1.6] text-ink-2">
                 {item.description}
               </p>
-              <code className="mt-5 inline-block w-fit rounded-[7px] border border-line bg-[#111] px-[9px] py-[7px] text-[12px] text-[#c4c4c4]">
+              <code className="mt-5 inline-block w-fit rounded-[7px] border border-line bg-[#111] px-[9px] py-[7px] text-[13px] text-[#c4c4c4]">
                 {item.command}
               </code>
               <span className="mt-[22px] inline-flex items-center gap-[5px] text-[13px] font-medium text-[#d4d4d4]">
@@ -252,7 +252,7 @@ export function Setup(): React.ReactElement {
             className="border-t border-line [&>li]:grid [&>li]:grid-cols-[42px_minmax(0,1fr)] [&>li]:gap-4 [&>li]:border-b [&>li]:border-line [&>li]:py-[22px] max-560:[&>li]:grid-cols-[32px_minmax(0,1fr)] max-560:[&>li]:gap-[10px]"
           >
             <li>
-              <span className="pt-[2px] font-pixel text-[11px] tracking-[0.08em] text-ink-3">
+              <span className="pt-[2px] font-pixel text-[12.5px] tracking-[0.08em] text-ink-3">
                 01
               </span>
               <div>
@@ -260,58 +260,58 @@ export function Setup(): React.ReactElement {
                 <p className="mt-[6px] text-[13px] leading-[1.6] text-ink-2">
                   Run this inside the Next.js app, not at the workspace root.
                 </p>
-                <code className="mt-[10px] block w-fit rounded-[7px] border border-line bg-[#101010] px-[9px] py-[6px] text-[12.5px] text-[#c6c6c6]">
+                <code className="mt-[10px] block w-fit rounded-[7px] border border-line bg-[#101010] px-[9px] py-[6px] text-[13.5px] text-[#c6c6c6]">
                   npm install @stacknext/next && npm install --save-dev @stacknext/cli
                 </code>
               </div>
             </li>
             <li>
-              <span className="pt-[2px] font-pixel text-[11px] tracking-[0.08em] text-ink-3">
+              <span className="pt-[2px] font-pixel text-[12.5px] tracking-[0.08em] text-ink-3">
                 02
               </span>
               <div>
                 <h3 className="text-[16.5px] font-medium tracking-[-0.015em]">Run init</h3>
                 <p className="mt-[6px] text-[13px] leading-[1.6] text-ink-2">
-                  <code className="rounded-[4px] border border-line bg-[#101010] px-1 py-px text-[12.5px] text-[#c6c6c6]">
+                  <code className="rounded-[4px] border border-line bg-[#101010] px-1 py-px text-[13.5px] text-[#c6c6c6]">
                     init
                   </code>{' '}
                   writes{' '}
-                  <code className="rounded-[4px] border border-line bg-[#101010] px-1 py-px text-[12.5px] text-[#c6c6c6]">
+                  <code className="rounded-[4px] border border-line bg-[#101010] px-1 py-px text-[13.5px] text-[#c6c6c6]">
                     stacknext.config.json
                   </code>{' '}
                   and creates{' '}
-                  <code className="rounded-[4px] border border-line bg-[#101010] px-1 py-px text-[12.5px] text-[#c6c6c6]">
+                  <code className="rounded-[4px] border border-line bg-[#101010] px-1 py-px text-[13.5px] text-[#c6c6c6]">
                     instrumentation.ts
                   </code>{' '}
                   if it doesn&apos;t exist.
                 </p>
-                <code className="mt-[10px] block w-fit rounded-[7px] border border-line bg-[#101010] px-[9px] py-[6px] text-[12.5px] text-[#c6c6c6]">
+                <code className="mt-[10px] block w-fit rounded-[7px] border border-line bg-[#101010] px-[9px] py-[6px] text-[13.5px] text-[#c6c6c6]">
                   npx stacknext init
                 </code>
               </div>
             </li>
             <li>
-              <span className="pt-[2px] font-pixel text-[11px] tracking-[0.08em] text-ink-3">
+              <span className="pt-[2px] font-pixel text-[12.5px] tracking-[0.08em] text-ink-3">
                 03
               </span>
               <div>
                 <h3 className="text-[16.5px] font-medium tracking-[-0.015em]">Start the collector</h3>
                 <p className="mt-[6px] text-[13px] leading-[1.6] text-ink-2">
-                  <code className="rounded-[4px] border border-line bg-[#101010] px-1 py-px text-[12.5px] text-[#c6c6c6]">
+                  <code className="rounded-[4px] border border-line bg-[#101010] px-1 py-px text-[13.5px] text-[#c6c6c6]">
                     dev
                   </code>{' '}
                   starts the collector, runs your app&apos;s dev script, and writes a
                   short-lived token to{' '}
-                  <code className="rounded-[4px] border border-line bg-[#101010] px-1 py-px text-[12.5px] text-[#c6c6c6]">
+                  <code className="rounded-[4px] border border-line bg-[#101010] px-1 py-px text-[13.5px] text-[#c6c6c6]">
                     .stacknext/run.json
                   </code>{' '}
                   with mode{' '}
-                  <code className="rounded-[4px] border border-line bg-[#101010] px-1 py-px text-[12.5px] text-[#c6c6c6]">
+                  <code className="rounded-[4px] border border-line bg-[#101010] px-1 py-px text-[13.5px] text-[#c6c6c6]">
                     0600
                   </code>
                   .
                 </p>
-                <code className="mt-[10px] block w-fit rounded-[7px] border border-line bg-[#101010] px-[9px] py-[6px] text-[12.5px] text-[#c6c6c6]">
+                <code className="mt-[10px] block w-fit rounded-[7px] border border-line bg-[#101010] px-[9px] py-[6px] text-[13.5px] text-[#c6c6c6]">
                   npx stacknext dev
                 </code>
               </div>
@@ -341,10 +341,10 @@ const PRIVACY_POINTS = [
   'Collector binds to 127.0.0.1 or localhost. Other hosts are rejected.',
   'Ingest needs a bearer token. The token file is mode 0600.',
   'URLs keep the path. Sensitive keys become [redacted].',
-  'No bodies, headers, cookies, query values, fragments or SQL bind parameters.',
+  'Bodies, headers, cookies, query values, fragments and SQL bind parameters are never stored.',
   'The store has fixed capacity and retention, and drop counters show when it fills.',
   'Snapshots are frozen local files. Playwright screenshots and trace archives are never stored.',
-  'No cloud client, account, analytics or AI provider.',
+  'There is no cloud client, account, analytics or AI provider.',
 ] as const
 
 export function Privacy(): React.ReactElement {
@@ -360,7 +360,7 @@ export function Privacy(): React.ReactElement {
             and what doesn&apos;t.
           </>
         }
-        lede="The collector listens on loopback and requires a token for writes. Bodies, headers, cookies, query values and SQL bind parameters are dropped before anything is stored."
+        lede="The collector listens on loopback and requires a token for writes. It drops bodies, headers, cookies, query values and SQL bind parameters before storing anything."
       />
 
       <div
@@ -368,7 +368,7 @@ export function Privacy(): React.ReactElement {
         data-reveal
       >
         <div className="max-w-[620px] pt-[6px]">
-          <span className="block font-mono text-[11px] tracking-[0.14em] uppercase text-ink-3">
+          <span className="block font-mono text-[12.5px] tracking-[0.14em] uppercase text-ink-3">
             01 / Boundary
           </span>
           <h3 className="mt-4 text-balance text-[clamp(1.45rem,2vw,1.8rem)] font-medium leading-[1.12] tracking-[-0.03em] max-720:text-[1.5rem]">
@@ -395,7 +395,7 @@ export function Privacy(): React.ReactElement {
           <TextLink href={LINKS.privacy} className="mt-6">
             Read the privacy model
           </TextLink>
-          <p className="mt-5 font-mono text-[11px] tracking-[0.1em] uppercase text-[#585858]">
+          <p className="mt-5 font-mono text-[12.5px] tracking-[0.1em] uppercase text-[#585858]">
             Loopback · token 0600 · two redaction passes
           </p>
         </div>
@@ -421,7 +421,7 @@ export function Faq(): React.ReactElement {
             install.
           </>
         }
-        lede="Short answers about the supported stack, privacy and what StackNext leaves out."
+        lede="Short answers about the supported stack, privacy and the limits."
       />
 
       <div
@@ -430,8 +430,8 @@ export function Faq(): React.ReactElement {
       >
         <div>
           <p className="max-w-[30ch] text-[13px] leading-[1.65] text-ink-2">
-            Still deciding? The limitations page covers the supported stack, how long
-            data is kept and known gaps.
+            The limitations page covers the supported stack, how long data is kept and
+            known gaps.
           </p>
           <TextLink href={LINKS.limitations} className="mt-[18px]">
             Read limitations
@@ -442,7 +442,7 @@ export function Faq(): React.ReactElement {
           {FAQS.map((item, index) => (
             <details className="group border-b border-line" key={item.question} name="stacknext-faq">
               <summary className="grid cursor-pointer list-none grid-cols-[34px_minmax(0,1fr)_18px] items-center gap-3 py-5 text-[15.5px] font-medium tracking-[-0.01em] text-[#dedede] transition-colors duration-[160ms] ease-soft hover:text-white [&::-webkit-details-marker]:hidden max-720:grid-cols-[26px_minmax(0,1fr)_18px] max-720:py-[17px] max-720:text-[14.5px] max-560:text-[14px]">
-                <span className="font-mono text-[11px] tracking-[0.08em] text-ink-3">
+                <span className="font-mono text-[12.5px] tracking-[0.08em] text-ink-3">
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 <span>{item.question}</span>
@@ -485,7 +485,7 @@ export function Cta(): React.ReactElement {
         </h2>
         <p className="mt-5 text-[15px] text-ink-2">
           Install the packages, run init, then start your app with stacknext dev. No account
-          or API key.
+          or API key required.
         </p>
         <InstallCommand className="mt-[34px] max-720:mt-7" />
         <div className="mt-7 flex flex-wrap justify-center gap-[10px] max-560:flex-col max-560:items-stretch">
