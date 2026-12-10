@@ -48,6 +48,354 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES = [
   {
+    "id": "v0-18-0",
+    "version": "0.18.0",
+    "date": "2026-12-10",
+    "dateLabel": "December 10, 2026",
+    "intro": [],
+    "groups": [
+      {
+        "title": "Added",
+        "items": [
+          [
+            {
+              "type": "text",
+              "value": "Added "
+            },
+            {
+              "type": "code",
+              "value": "GET /api/overview"
+            },
+            {
+              "type": "text",
+              "value": ", an authenticated combined read that returns the summary payload and the recent request page so the dashboard refreshes every overview panel with one request."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Every MCP tool result now carries "
+            },
+            {
+              "type": "code",
+              "value": "meta.trust: \"untrusted-application-data\""
+            },
+            {
+              "type": "text",
+              "value": " and an integer "
+            },
+            {
+              "type": "code",
+              "value": "meta.revision"
+            },
+            {
+              "type": "text",
+              "value": ", so agents can treat captured telemetry as evidence and re-check narrow queries when the store changes. A revision is comparable only within one collector process."
+            }
+          ],
+          [
+            {
+              "type": "code",
+              "value": "stacknext doctor"
+            },
+            {
+              "type": "text",
+              "value": " now reports an "
+            },
+            {
+              "type": "code",
+              "value": "Agents"
+            },
+            {
+              "type": "text",
+              "value": " group covering MCP server readiness, the installed Agent Skill, the managed "
+            },
+            {
+              "type": "code",
+              "value": "AGENTS.md"
+            },
+            {
+              "type": "text",
+              "value": " block, local package docs and runtime token file permissions. All checks are warnings by default and the token is never printed."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Added "
+            },
+            {
+              "type": "code",
+              "value": "get_investigation_brief"
+            },
+            {
+              "type": "text",
+              "value": ", a bounded read-only MCP tool that returns project and connection state, counts, coverage limits, up to three findings, three errors and three slow requests plus deterministic suggested next calls. It is the recommended first call; no stacks, SQL or raw telemetry text are included."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Added a bounded, local-only audit of MCP agent reads. Each "
+            },
+            {
+              "type": "code",
+              "value": "stacknext mcp"
+            },
+            {
+              "type": "text",
+              "value": " process uses a random session id; the collector records pathnames, sorted query key names, detail ids, tool names and status/duration for at most 500 events and 50 sessions over 30 minutes. A new dashboard Agents page lists sessions and timelines with \"Read by agent\" chips on evidence pages. "
+            },
+            {
+              "type": "code",
+              "value": "agents.audit: false"
+            },
+            {
+              "type": "text",
+              "value": " disables it; no query values, bodies, tokens or machine and user identifiers are captured."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Added a \"Copy evidence prompt\" action to error, trace, diagnostic, comparison and snapshot detail pages. The prompt contains only validated record ids and exact MCP tool/prompt names, the untrusted-data warning and a "
+            },
+            {
+              "type": "code",
+              "value": "stacknext case add"
+            },
+            {
+              "type": "text",
+              "value": " footer; it adds no new API route or network request."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Added local, append-only investigation cases. "
+            },
+            {
+              "type": "code",
+              "value": "stacknext case new|add|note|close|list|show"
+            },
+            {
+              "type": "text",
+              "value": " writes redacted "
+            },
+            {
+              "type": "code",
+              "value": "events.jsonl"
+            },
+            {
+              "type": "text",
+              "value": " files with private permissions and explicit caps; the collector serves them read-only and MCP adds read-only "
+            },
+            {
+              "type": "code",
+              "value": "list_cases"
+            },
+            {
+              "type": "text",
+              "value": " and "
+            },
+            {
+              "type": "code",
+              "value": "get_case"
+            },
+            {
+              "type": "text",
+              "value": " tools. Dashboard "
+            },
+            {
+              "type": "code",
+              "value": "/cases"
+            },
+            {
+              "type": "text",
+              "value": " pages show the folded case, evidence links and session link. No write surface was added to MCP or the dashboard."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Added "
+            },
+            {
+              "type": "code",
+              "value": "stacknext verify"
+            },
+            {
+              "type": "text",
+              "value": ", which checks a claim with deterministic bounded predicates ("
+            },
+            {
+              "type": "code",
+              "value": "requestStatus"
+            },
+            {
+              "type": "text",
+              "value": ", "
+            },
+            {
+              "type": "code",
+              "value": "maxDatabaseQueries"
+            },
+            {
+              "type": "text",
+              "value": ", "
+            },
+            {
+              "type": "code",
+              "value": "maxRequestDuration"
+            },
+            {
+              "type": "text",
+              "value": ", "
+            },
+            {
+              "type": "code",
+              "value": "diagnosticStatus"
+            },
+            {
+              "type": "text",
+              "value": ") and returns "
+            },
+            {
+              "type": "code",
+              "value": "supported"
+            },
+            {
+              "type": "text",
+              "value": ", "
+            },
+            {
+              "type": "code",
+              "value": "contradicted"
+            },
+            {
+              "type": "text",
+              "value": " or "
+            },
+            {
+              "type": "code",
+              "value": "unverifiable"
+            },
+            {
+              "type": "text",
+              "value": " with evidence ids, revision and sample size. Exit codes are 0, 1 and 2; "
+            },
+            {
+              "type": "code",
+              "value": "--case"
+            },
+            {
+              "type": "text",
+              "value": " saves a claim with any predicate or re-runs a saved claim, appends the result to a case, and the dashboard renders it. No LLM, source edit or MCP write tool is involved."
+            }
+          ]
+        ]
+      },
+      {
+        "title": "Changed",
+        "items": [
+          [
+            {
+              "type": "text",
+              "value": "Captured text is sanitized at the MCP boundary: invisible control, bidi and zero-width characters are removed and a single text field is capped at 64,000 characters. Stored evidence is unchanged."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Dashboard trace and database lists now coalesce live refreshes every two seconds and use span/query-specific refresh keys; trace rows are memoized. Live evidence and snapshots are unchanged."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "The dashboard bundles only the Latin Inter font subset and loads the command palette on first use, restoring headroom under the initial JavaScript budget."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "CI now enforces the dashboard performance budgets with "
+            },
+            {
+              "type": "code",
+              "value": "pnpm benchmark:dashboard -- --enforce"
+            },
+            {
+              "type": "text",
+              "value": "."
+            }
+          ]
+        ]
+      },
+      {
+        "title": "Fixed",
+        "items": [
+          [
+            {
+              "type": "text",
+              "value": "Aligned the website install command and "
+            },
+            {
+              "type": "code",
+              "value": "stacknext init"
+            },
+            {
+              "type": "text",
+              "value": " with the documented dependency split: "
+            },
+            {
+              "type": "code",
+              "value": "@stacknext/next"
+            },
+            {
+              "type": "text",
+              "value": " is a runtime dependency and "
+            },
+            {
+              "type": "code",
+              "value": "@stacknext/cli"
+            },
+            {
+              "type": "text",
+              "value": " a development dependency."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Removed the untested Cursor deeplink from the website setup prompt. The copied prompt still works in any client, including the tested OpenCode."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Corrected npm MCP configuration examples to set the app working directory and fixed the "
+            },
+            {
+              "type": "code",
+              "value": "baseline save"
+            },
+            {
+              "type": "text",
+              "value": " example in the Agent Skill."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "value": "Updated stale version, route and layout values in the documentation."
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  {
     "id": "v0-16-0",
     "version": "0.16.0",
     "date": "2026-11-17",
