@@ -1,6 +1,9 @@
 import { z } from 'zod'
 import { DIAGNOSTIC_RULE_IDS } from '@stacknext/core'
 
+// A record of unknown values: newer zod's JSON-schema converter requires a
+// context seeded by its own toJSONSchema. Keep the value schema explicit so
+// conversion also works when a consumer hoists a different zod minor.
 const attributesSchema = z.record(z.string(), z.unknown())
 
 const connectionInfoSchema = z

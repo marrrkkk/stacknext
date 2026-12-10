@@ -199,7 +199,7 @@ export function coverageNotes(coverage: CoverageReport | undefined): string[] {
   const notes = [
     `Instrumentation coverage for this sample (${meta.requestsInSample} request(s)): ${meta.observed} observed, ${meta.active} active, ${meta.configured} configured, ${meta.notObserved} not observed, ${meta.unsupported} unsupported, ${meta.unknown} unknown. Not-observed or unknown items mean evidence is missing, not that the feature is broken.`,
   ]
-  if (coverage.notes.length > 0) notes.push(...coverage.notes)
+  if (coverage.notes?.length) notes.push(...coverage.notes)
   return notes
 }
 

@@ -22,9 +22,11 @@ import {
   textAndStructured,
   safely,
 } from './tool-helpers.js'
+import { z } from 'zod'
+import { toListedSchema } from './server.js'
 
 export function registerRegressionTools(ctx: ToolRegistrationContext): void {
-  const { server, toolClient, healthCache } = ctx
+  const { server, toolClient, healthCache, listed } = ctx
 
   server.registerTool(
     'stacknext_list_test_runs',
@@ -66,6 +68,16 @@ export function registerRegressionTools(ctx: ToolRegistrationContext): void {
         return textAndStructured({ ...page, meta })
       }),
   )
+  listed.set('stacknext_list_test_runs', {
+    title: 'List StackNext test runs',
+    description: 'Lists saved Playwright-linked capture runs from the project .stacknext/runs directory. Each summary includes run status, sample and correlation counts, command timing and the captured environment. Use stacknext_get_test_run for scenarios and telemetry evidence. Incomplete correlation is reported, never hidden.',
+    inputSchema: toListedSchema(z.object({
+        limit: limitSchema,
+        offset: offsetSchema,
+      }), 'input'),
+    outputSchema: toListedSchema(testRunsOutputSchema, 'output'),
+    annotations: readOnly,
+  })
   server.registerTool(
     'stacknext_get_test_run',
     {
@@ -125,6 +137,15 @@ export function registerRegressionTools(ctx: ToolRegistrationContext): void {
         },
       ),
   )
+  listed.set('stacknext_get_test_run', {
+    title: 'Get StackNext test run',
+    description: 'Returns one saved capture run with its scenarios, samples, verified correlations, captured span/query/error evidence, findings, warnings and limitations. A scenario sample is verified only when the collector proves the injected request span is a parent of a server span. Use this evidence before comparing.',
+    inputSchema: toListedSchema(z.object({
+        runId: runIdSchema,
+      }), 'input'),
+    outputSchema: toListedSchema(testRunOutputSchema, 'output'),
+    annotations: readOnly,
+  })
   server.registerTool(
     'stacknext_list_baselines',
     {
@@ -162,6 +183,16 @@ export function registerRegressionTools(ctx: ToolRegistrationContext): void {
         return textAndStructured({ ...page, meta })
       }),
   )
+  listed.set('stacknext_list_baselines', {
+    title: 'List StackNext baselines',
+    description: 'Lists immutable regression baselines saved under .stacknext/baselines. Baselines are never deleted automatically. Each summary includes the source run, scenario/sample counts and the recorded environment. Use stacknext_get_baseline for full scenario evidence.',
+    inputSchema: toListedSchema(z.object({
+        limit: limitSchema,
+        offset: offsetSchema,
+      }), 'input'),
+    outputSchema: toListedSchema(baselinesOutputSchema, 'output'),
+    annotations: readOnly,
+  })
   server.registerTool(
     'stacknext_get_baseline',
     {
@@ -203,6 +234,15 @@ export function registerRegressionTools(ctx: ToolRegistrationContext): void {
         },
       ),
   )
+  listed.set('stacknext_get_baseline', {
+    title: 'Get StackNext baseline',
+    description: 'Returns one immutable baseline with its source run, environment, scenarios and verified sample evidence. Compare against a candidate run with stacknext_list_comparisons or the CLI compare command.',
+    inputSchema: toListedSchema(z.object({
+        baselineId: baselineIdSchema,
+      }), 'input'),
+    outputSchema: toListedSchema(baselineOutputSchema, 'output'),
+    annotations: readOnly,
+  })
   server.registerTool(
     'stacknext_list_comparisons',
     {
@@ -240,6 +280,16 @@ export function registerRegressionTools(ctx: ToolRegistrationContext): void {
         return textAndStructured({ ...page, meta })
       }),
   )
+  listed.set('stacknext_list_comparisons', {
+    title: 'List StackNext comparisons',
+    description: 'Lists saved deterministic baseline/candidate comparisons. Status is improved, regressed, unchanged or inconclusive; severity is separate. Environment differences, insufficient samples and unverified correlation make a comparison inconclusive. No significance claim is made.',
+    inputSchema: toListedSchema(z.object({
+        limit: limitSchema,
+        offset: offsetSchema,
+      }), 'input'),
+    outputSchema: toListedSchema(comparisonsOutputSchema, 'output'),
+    annotations: readOnly,
+  })
   server.registerTool(
     'stacknext_get_comparison',
     {
@@ -297,4 +347,13 @@ export function registerRegressionTools(ctx: ToolRegistrationContext): void {
         },
       ),
   )
+  listed.set('stacknext_get_comparison', {
+    title: 'Get StackNext comparison',
+    description: 'Returns one comparison with per-scenario status, severity, reasons and metrics, plus environment differences and limitations. Use it to explain a regression or inconclusive result. Do not present "possible" diagnostic evidence or an inconclusive comparison as a confirmed root cause.',
+    inputSchema: toListedSchema(z.object({
+        comparisonId: comparisonIdSchema,
+      }), 'input'),
+    outputSchema: toListedSchema(comparisonOutputSchema, 'output'),
+    annotations: readOnly,
+  })
 }

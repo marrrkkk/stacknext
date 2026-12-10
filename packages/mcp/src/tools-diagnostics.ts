@@ -21,9 +21,10 @@ import {
   textAndStructured,
   safely,
 } from './tool-helpers.js'
+import { toListedSchema } from './server.js'
 
 export function registerDiagnosticTools(ctx: ToolRegistrationContext): void {
-  const { server, toolClient, healthCache } = ctx
+  const { server, toolClient, healthCache, listed } = ctx
 
   server.registerTool(
     'stacknext_list_diagnostics',
@@ -82,6 +83,27 @@ export function registerDiagnosticTools(ctx: ToolRegistrationContext): void {
         return textAndStructured({ ...page, meta })
       }),
   )
+  listed.set('stacknext_list_diagnostics', {
+    title: 'List StackNext diagnostics',
+    description: 'Lists deterministic, evidence-backed diagnostic findings for the current retention window. Filter by category, severity, status, rule, route, trace id or time. Findings are possible explanations, not confirmed root causes; call stacknext_get_diagnostic for one finding and its bounded evidence.',
+    inputSchema: toListedSchema(z.object({
+        limit: limitSchema,
+        offset: offsetSchema,
+        category: z
+          .enum(['database', 'http', 'performance', 'errors', 'runtime'])
+          .optional(),
+        severity: z.enum(['info', 'warning', 'error']).optional(),
+        status: z.enum(['observed', 'possible', 'insufficient-evidence']).optional(),
+        ruleId: z.enum(DIAGNOSTIC_RULE_IDS).optional(),
+        route: z.string().max(2_000).optional(),
+        traceId: traceIdSchema.optional(),
+        since: z.number().int().min(0).optional(),
+        until: z.number().int().min(0).optional(),
+        q: z.string().max(200).optional(),
+      }), 'input'),
+    outputSchema: toListedSchema(diagnosticsOutputSchema, 'output'),
+    annotations: readOnly,
+  })
   server.registerTool(
     'stacknext_get_diagnostic',
     {
@@ -165,4 +187,18 @@ export function registerDiagnosticTools(ctx: ToolRegistrationContext): void {
         },
       ),
   )
+  listed.set('stacknext_get_diagnostic', {
+    title: 'Get StackNext diagnostic',
+    description: 'Returns one diagnostic finding with bounded evidence, verification steps, limitations and a related trace reference. Use stacknext_list_diagnostics to find an id. Do not treat the finding as a root cause without checking the referenced spans, queries or errors.',
+    inputSchema: toListedSchema(z.object({
+        diagnosticId: z
+          .string()
+          .regex(
+            /^diag-[0-9a-f]{8}-[0-9a-f]{8}$/,
+            'diagnosticId must look like diag-xxxxxxxx-xxxxxxxx',
+          ),
+      }), 'input'),
+    outputSchema: toListedSchema(diagnosticDetailOutputSchema, 'output'),
+    annotations: readOnly,
+  })
 }

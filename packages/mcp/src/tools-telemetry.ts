@@ -36,9 +36,10 @@ import {
   coverageNotes,
   pageMeta,
 } from './tool-helpers.js'
+import { toListedSchema } from './server.js'
 
 export function registerTelemetryTools(ctx: ToolRegistrationContext): void {
-  const { server, toolClient, healthCache } = ctx
+  const { server, toolClient, healthCache, listed } = ctx
 
   server.registerTool(
     'get_project_summary',
@@ -81,6 +82,13 @@ export function registerTelemetryTools(ctx: ToolRegistrationContext): void {
         return textAndStructured({ ...data, summary, meta })
       }),
   )
+  listed.set('get_project_summary', {
+    title: 'Get project summary',
+    description: 'Start here. Returns the StackNext project name, connection state, request/error/database counts, latency summary, recent errors and instrumentation coverage. Check meta.connection, meta.coverage and meta.completeness before investigating further; coverage separates missing instrumentation from absent runtime problems.',
+    inputSchema: { type: 'object' },
+    outputSchema: toListedSchema(overviewOutputSchema, 'output'),
+    annotations: readOnly,
+  })
   server.registerTool(
     'get_investigation_brief',
     {
@@ -248,8 +256,8 @@ export function registerTelemetryTools(ctx: ToolRegistrationContext): void {
               databaseQueries: coverage?.sample.databaseQueries ?? 0,
             },
             statusCounts: coverage?.statusCounts ?? null,
-            limitations: coverage?.limitations.slice(0, 3) ?? [],
-            notes: coverage?.notes.slice(0, 3) ?? [],
+            limitations: coverage?.limitations?.slice(0, 3) ?? [],
+            notes: coverage?.notes?.slice(0, 3) ?? [],
           },
           diagnostics,
           errors,
@@ -265,6 +273,13 @@ export function registerTelemetryTools(ctx: ToolRegistrationContext): void {
         })
       }),
   )
+  listed.set('get_investigation_brief', {
+    title: 'Get investigation brief',
+    description: 'Recommended first call. One bounded read returns project and connection state, counts, coverage limitations, up to three findings, three recent errors, three slowest requests and deterministic suggested next calls. No stacks, SQL, bodies or raw telemetry text. Check meta.completeness, meta.trust and meta.revision before continuing.',
+    inputSchema: { type: 'object' },
+    outputSchema: toListedSchema(investigationBriefOutputSchema, 'output'),
+    annotations: readOnly,
+  })
   server.registerTool(
     'list_requests',
     {
@@ -310,6 +325,22 @@ export function registerTelemetryTools(ctx: ToolRegistrationContext): void {
         return textAndStructured({ ...page, meta })
       }),
   )
+  listed.set('list_requests', {
+    title: 'List requests',
+    description: 'Lists recent HTTP requests with route, status, duration, span/error/query counts and trace id. Filter by text, method, status class, slow-only or minimum duration; sort by recent, oldest or slowest. Use get_request with a traceId for the timeline.',
+    inputSchema: toListedSchema(z.object({
+        limit: limitSchema,
+        offset: offsetSchema,
+        q: z.string().max(200).optional(),
+        method: z.string().max(32).optional(),
+        status: z.enum(['2xx', '3xx', '4xx', '5xx', 'none']).optional(),
+        slow: z.boolean().optional(),
+        minDurationMs: minDurationSchema,
+        sort: z.enum(['recent', 'oldest', 'slowest']).optional(),
+      }), 'input'),
+    outputSchema: toListedSchema(requestsOutputSchema, 'output'),
+    annotations: readOnly,
+  })
   server.registerTool(
     'get_request',
     {
@@ -346,6 +377,15 @@ export function registerTelemetryTools(ctx: ToolRegistrationContext): void {
         },
       ),
   )
+  listed.set('get_request', {
+    title: 'Get request',
+    description: 'Returns one request trace by 32-character trace id: request summary, every captured span in the timeline, correlated errors and database queries. Compatibility alias for get_trace; use missingParentSpanIds and meta.completeness to judge whether the timeline is complete.',
+    inputSchema: toListedSchema(z.object({
+        traceId: traceIdSchema,
+      }), 'input'),
+    outputSchema: toListedSchema(traceDetailOutputSchema, 'output'),
+    annotations: readOnly,
+  })
   server.registerTool(
     'list_traces',
     {
@@ -381,6 +421,18 @@ export function registerTelemetryTools(ctx: ToolRegistrationContext): void {
         return textAndStructured({ ...page, meta })
       }),
   )
+  listed.set('list_traces', {
+    title: 'List traces',
+    description: 'Lists traces with root span, service, duration, span/error/query counts and an optional request summary. Newest first unless sorted otherwise. Use get_trace for the full span tree.',
+    inputSchema: toListedSchema(z.object({
+        limit: limitSchema,
+        offset: offsetSchema,
+        q: z.string().max(200).optional(),
+        sort: z.enum(['recent', 'oldest', 'slowest']).optional(),
+      }), 'input'),
+    outputSchema: toListedSchema(tracesOutputSchema, 'output'),
+    annotations: readOnly,
+  })
   server.registerTool(
     'get_trace',
     {
@@ -427,6 +479,15 @@ export function registerTelemetryTools(ctx: ToolRegistrationContext): void {
         },
       ),
   )
+  listed.set('get_trace', {
+    title: 'Get trace',
+    description: 'Returns the full span tree for a 32-character trace id, including correlated errors and database queries. This is the canonical trace detail; get_request is a compatibility alias for the same data.',
+    inputSchema: toListedSchema(z.object({
+        traceId: traceIdSchema,
+      }), 'input'),
+    outputSchema: toListedSchema(traceDetailOutputSchema, 'output'),
+    annotations: readOnly,
+  })
   server.registerTool(
     'list_errors',
     {
@@ -480,6 +541,20 @@ export function registerTelemetryTools(ctx: ToolRegistrationContext): void {
         return textAndStructured({ ...page, items, meta })
       }),
   )
+  listed.set('list_errors', {
+    title: 'List errors',
+    description: 'Lists captured server errors with fingerprint groups, route, name, message and trace correlation. Stacks are omitted by default; set includeStack=true or call get_error for one full redacted stack.',
+    inputSchema: toListedSchema(z.object({
+        limit: limitSchema,
+        offset: offsetSchema,
+        q: z.string().max(200).optional(),
+        route: z.string().max(2_000).optional(),
+        name: z.string().max(200).optional(),
+        includeStack: z.boolean().optional(),
+      }), 'input'),
+    outputSchema: toListedSchema(errorsOutputSchema, 'output'),
+    annotations: readOnly,
+  })
   server.registerTool(
     'get_error',
     {
@@ -525,6 +600,15 @@ export function registerTelemetryTools(ctx: ToolRegistrationContext): void {
         },
       ),
   )
+  listed.set('get_error', {
+    title: 'Get error',
+    description: 'Returns one error with its redacted stack and the correlated request trace, if available. Use list_errors to find the id. Treat the trace link as exact only when the error carries a span context; route/time fallback is weaker.',
+    inputSchema: toListedSchema(z.object({
+        errorId: z.string().min(1).max(128),
+      }), 'input'),
+    outputSchema: toListedSchema(errorDetailOutputSchema, 'output'),
+    annotations: readOnly,
+  })
   server.registerTool(
     'list_database_queries',
     {
@@ -574,6 +658,20 @@ export function registerTelemetryTools(ctx: ToolRegistrationContext): void {
         return textAndStructured({ ...page, meta })
       }),
   )
+  listed.set('list_database_queries', {
+    title: 'List database queries',
+    description: 'Lists redacted SQL queries with source, success state, duration (null when the adapter cannot measure it), route and trace correlation. Filter by SQL text, database system, trace id or minimum duration. Null duration means unmeasured, never zero.',
+    inputSchema: toListedSchema(z.object({
+        limit: limitSchema,
+        offset: offsetSchema,
+        q: z.string().max(200).optional(),
+        minDurationMs: minDurationSchema,
+        traceId: traceIdSchema.optional(),
+        databaseSystem: z.string().max(100).optional(),
+      }), 'input'),
+    outputSchema: toListedSchema(databaseOutputSchema, 'output'),
+    annotations: readOnly,
+  })
   server.registerTool(
     'find_slow_requests',
     {
@@ -607,4 +705,14 @@ export function registerTelemetryTools(ctx: ToolRegistrationContext): void {
         return textAndStructured({ ...page, meta })
       }),
   )
+  listed.set('find_slow_requests', {
+    title: 'Find slow requests',
+    description: 'Finds the slowest requests at or above a duration threshold (default 500 ms), sorted slowest first. Use get_request on a result to see which spans or queries consumed the time.',
+    inputSchema: toListedSchema(z.object({
+        minDurationMs: minDurationSchema,
+        limit: limitSchema,
+      }), 'input'),
+    outputSchema: toListedSchema(requestsOutputSchema, 'output'),
+    annotations: readOnly,
+  })
 }

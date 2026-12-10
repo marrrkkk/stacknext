@@ -1,5 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+import { ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js'
+import { z } from 'zod'
 import {
   STACKNEXT_SDK_VERSION,
 } from '@stacknext/core'
@@ -65,15 +67,70 @@ export function createStackNextMcpServer(
     }
     return view
   }
-  const ctx = { server, toolClient, healthCache }
+  const listed = new Map<string, ListedTool>()
+  const ctx = { server, toolClient, healthCache, listed }
   registerTelemetryTools(ctx)
   registerDiagnosticTools(ctx)
   registerRegressionTools(ctx)
   registerSnapshotTools(ctx)
   registerCaseTools(ctx)
   registerPrompts(server)
+  installPinnedListHandler(server, listed)
 
   return server
+}
+
+interface ListedTool {
+  title?: string
+  description?: string
+  inputSchema?: Record<string, unknown>
+  outputSchema?: Record<string, unknown>
+  annotations?: Record<string, unknown>
+  execution?: unknown
+  _meta?: Record<string, unknown>
+}
+
+/**
+ * The SDK converts tool schemas with whichever zod its own install resolves.
+ * Record schemas built by this package's pinned zod throw inside a different
+ * zod's converter, which breaks tools/list in consumer hoisted installs, so
+ * the SDK's list handler is replaced with one serving JSON schemas converted
+ * here, with this package's zod, at registration time. Tool execution and
+ * output validation still run through the SDK's registered zod schemas.
+ */
+function installPinnedListHandler(server: McpServer, listed: Map<string, ListedTool>): void {
+  const internal = (
+    server as unknown as {
+      server: {
+        setRequestHandler: (schema: unknown, handler: () => unknown) => void
+        _requestHandlers: Map<string, unknown>
+      }
+    }
+  ).server
+  internal._requestHandlers.delete('tools/list')
+  internal.setRequestHandler(ListToolsRequestSchema, () => ({
+    tools: [...listed.entries()].map(([name, tool]) => ({
+      name,
+      ...(tool.title !== undefined ? { title: tool.title } : {}),
+      ...(tool.description !== undefined ? { description: tool.description } : {}),
+      inputSchema: tool.inputSchema ?? { type: 'object' },
+      ...(tool.outputSchema !== undefined ? { outputSchema: tool.outputSchema } : {}),
+      ...(tool.annotations !== undefined ? { annotations: tool.annotations } : {}),
+      ...(tool.execution !== undefined ? { execution: tool.execution } : {}),
+      ...(tool._meta !== undefined ? { _meta: tool._meta } : {}),
+    })),
+  }))
+}
+
+export function toListedSchema(
+  schema: unknown,
+  io: 'input' | 'output',
+): Record<string, unknown> | undefined {
+  if (!schema) return undefined
+  return z.toJSONSchema(schema as Parameters<typeof z.toJSONSchema>[0], {
+    target: 'draft-2020-12',
+    io,
+  }) as Record<string, unknown>
 }
 
 export interface StartMcpServerOptions {

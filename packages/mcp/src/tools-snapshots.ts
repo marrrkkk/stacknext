@@ -24,9 +24,11 @@ import {
   detailNotes,
   detailReasons,
 } from './tool-helpers.js'
+import { z } from 'zod'
+import { toListedSchema } from './server.js'
 
 export function registerSnapshotTools(ctx: ToolRegistrationContext): void {
-  const { server, toolClient, healthCache } = ctx
+  const { server, toolClient, healthCache, listed } = ctx
 
   server.registerTool(
     'stacknext_list_snapshots',
@@ -71,6 +73,16 @@ export function registerSnapshotTools(ctx: ToolRegistrationContext): void {
         return textAndStructured({ ...page, meta })
       }),
   )
+  listed.set('stacknext_list_snapshots', {
+    title: 'List StackNext snapshots',
+    description: 'Lists frozen, redacted telemetry snapshots saved under .stacknext/snapshots. Each summary includes the save source, capture time, sample window, counts and file size. Automatic exit/error snapshots rotate; manual and imported snapshots are never auto-deleted. Snapshots are not live telemetry and do not contain diagnostics or coverage.',
+    inputSchema: toListedSchema(z.object({
+        limit: limitSchema,
+        offset: offsetSchema,
+      }), 'input'),
+    outputSchema: toListedSchema(snapshotsOutputSchema, 'output'),
+    annotations: readOnly,
+  })
   server.registerTool(
     'stacknext_get_snapshot',
     {
@@ -121,6 +133,15 @@ export function registerSnapshotTools(ctx: ToolRegistrationContext): void {
         },
       ),
   )
+  listed.set('stacknext_get_snapshot', {
+    title: 'Get StackNext snapshot',
+    description: 'Returns one frozen snapshot with its summary, captured configuration, limitations and the first 20 traces, errors and database queries. Use stacknext_get_snapshot_trace with a traceId from this response for the full timeline. Snapshot data is evidence from the save time; it has no live diagnostics, coverage or replay.',
+    inputSchema: toListedSchema(z.object({
+        snapshotId: snapshotIdSchema,
+      }), 'input'),
+    outputSchema: toListedSchema(snapshotOutputSchema, 'output'),
+    annotations: readOnly,
+  })
   server.registerTool(
     'stacknext_get_snapshot_trace',
     {
@@ -169,4 +190,14 @@ export function registerSnapshotTools(ctx: ToolRegistrationContext): void {
         },
       ),
   )
+  listed.set('stacknext_get_snapshot_trace', {
+    title: 'Get a trace inside a StackNext snapshot',
+    description: 'Returns one full trace from a frozen snapshot, including spans, correlated errors, database queries and evidence warnings. The trace is read from the saved snapshot and cannot include live diagnostics. Use stacknext_get_snapshot first to discover trace ids.',
+    inputSchema: toListedSchema(z.object({
+        snapshotId: snapshotIdSchema,
+        traceId: traceIdSchema,
+      }), 'input'),
+    outputSchema: toListedSchema(snapshotTraceOutputSchema, 'output'),
+    annotations: readOnly,
+  })
 }

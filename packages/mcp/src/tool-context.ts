@@ -11,4 +11,17 @@ export interface ToolRegistrationContext {
   server: McpServer
   toolClient: (name: string) => StackNextApiClient
   healthCache: HealthCache
+  /** Pre-converted JSON schemas served by the pinned tools/list handler. */
+  listed: Map<
+    string,
+    {
+      title?: string
+      description?: string
+      inputSchema?: Record<string, unknown>
+      outputSchema?: Record<string, unknown>
+      annotations?: Record<string, unknown>
+      execution?: unknown
+      _meta?: Record<string, unknown>
+    }
+  >
 }

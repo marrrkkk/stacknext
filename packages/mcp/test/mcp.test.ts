@@ -2083,7 +2083,7 @@ it('caps each brief array at three even when the collector returns more', async 
   const collector = await startBriefCollector({
     health: HEALTH,
     summary: SUMMARY,
-    coverage: COVERAGE,
+    coverage: { ...COVERAGE, notes: undefined },
     errors,
     diagnostics,
     requests,

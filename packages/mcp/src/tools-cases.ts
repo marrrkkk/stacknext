@@ -16,9 +16,10 @@ import {
   safely,
   pageMeta,
 } from './tool-helpers.js'
+import { toListedSchema } from './server.js'
 
 export function registerCaseTools(ctx: ToolRegistrationContext): void {
-  const { server, toolClient, healthCache } = ctx
+  const { server, toolClient, healthCache, listed } = ctx
 
   server.registerTool(
     'list_cases',
@@ -46,6 +47,16 @@ export function registerCaseTools(ctx: ToolRegistrationContext): void {
         return textAndStructured({ ...page, meta })
       }),
   )
+  listed.set('list_cases', {
+    title: 'List investigation cases',
+    description: 'Lists local, append-only investigation cases with status, title, evidence count and session, newest first. Cases are written by "stacknext case" in the CLI; this tool is read-only.',
+    inputSchema: toListedSchema(z.object({
+        limit: limitSchema,
+        offset: offsetSchema,
+      }), 'input'),
+    outputSchema: toListedSchema(casesOutputSchema, 'output'),
+    annotations: readOnly,
+  })
   server.registerTool(
     'get_case',
     {
@@ -83,4 +94,15 @@ export function registerCaseTools(ctx: ToolRegistrationContext): void {
         },
       ),
   )
+  listed.set('get_case', {
+    title: 'Get investigation case',
+    description: 'Returns one local investigation case: its hypothesis, evidence ids, redacted notes, session and the folded event timeline. Read-only; the CLI owns all case writes.',
+    inputSchema: toListedSchema(z.object({
+        caseId: z
+          .string()
+          .regex(/^case_[0-9a-f-]{36}$/i, 'caseId must look like case_<uuid>'),
+      }), 'input'),
+    outputSchema: toListedSchema(caseOutputSchema, 'output'),
+    annotations: readOnly,
+  })
 }
