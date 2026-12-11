@@ -297,6 +297,37 @@ async function runtimeCounters(cdp) {
   }
 }
 
+const COUNTER_SAMPLES = 5
+const COUNTER_SAMPLE_MS = 600
+
+// A single counter sample can land in any live-refresh phase: the overview
+// mounts and unmounts subtrees as stream events arrive, so the listener and
+// node counts on the same settled page oscillate by tens between instants
+// (observed 471 <-> 547 listeners on one page under CPU load). Comparing two
+// instant samples therefore measures phase, not growth, and flakes around
+// the 100-listener budget. The endpoint counters below are the median of
+// repeated forced-GC samples over the same window at every endpoint, which
+// compares like-for-like phases while keeping the budgets unchanged; a real
+// per-cycle leak still shows up as endpoint-median growth.
+async function settledCounters(cdp, page) {
+  const readings = []
+  for (let sample = 0; sample < COUNTER_SAMPLES; sample += 1) {
+    await forceGc(cdp)
+    readings.push(await runtimeCounters(cdp))
+    if (sample < COUNTER_SAMPLES - 1) await page.waitForTimeout(COUNTER_SAMPLE_MS)
+  }
+  const median = (key) => {
+    const values = readings.map((reading) => reading[key]).sort((a, b) => a - b)
+    return values[Math.floor(values.length / 2)]
+  }
+  return {
+    heapBytes: median('heapBytes'),
+    documents: median('documents'),
+    nodes: median('nodes'),
+    listeners: median('listeners'),
+  }
+}
+
 async function main() {
   try {
     await access(path.join(DASHBOARD_DIST, 'index.html'))
@@ -389,8 +420,7 @@ async function main() {
       { timeout: 15_000 },
     )
     await page.waitForTimeout(ROUTE_SETTLE_MS)
-    await forceGc(cdp)
-    const baseline = await runtimeCounters(cdp)
+    const baseline = await settledCounters(cdp, page)
 
     const results = []
     for (const [pathname, label] of ROUTES) {
@@ -461,8 +491,7 @@ async function main() {
       { timeout: 15_000 },
     )
     await page.waitForTimeout(ROUTE_SETTLE_MS)
-    await forceGc(cdp)
-    const afterFirstCycle = await runtimeCounters(cdp)
+    const afterFirstCycle = await settledCounters(cdp, page)
 
     // A second pass over every route looks for growth that a single pass hides.
     for (const [pathname] of ROUTES) {
@@ -475,9 +504,13 @@ async function main() {
       await page.waitForTimeout(CYCLE_WAIT_MS)
     }
     await page.goto(`${collector.url}/`, { waitUntil: 'domcontentloaded' })
+    await page.waitForFunction(
+      () => document.querySelector('#root')?.children.length > 0,
+      null,
+      { timeout: 15_000 },
+    )
     await page.waitForTimeout(ROUTE_SETTLE_MS)
-    await forceGc(cdp)
-    const afterSecondCycle = await runtimeCounters(cdp)
+    const afterSecondCycle = await settledCounters(cdp, page)
 
     // Hidden tab: headless Chromium keeps every page visible, so override the
     // visibility API and dispatch the same event a real tab switch would.
