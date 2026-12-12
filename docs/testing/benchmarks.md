@@ -255,7 +255,11 @@ pnpm benchmark:dashboard -- --enforce --verbose
   than `/api/stream`. It also records API requests while the tab is hidden.
 - Long tasks come from a `PerformanceObserver` installed before application
   code. Heap, DOM node and event-listener counts come from the Chrome DevTools
-  Protocol after `HeapProfiler.collectGarbage`.
+  Protocol after `HeapProfiler.collectGarbage`. Endpoint counters are the
+  median of five samples taken 600 ms apart after forced GC: the overview
+  mounts and unmounts subtrees as live-refresh events arrive, so a single
+  instant sample varies by tens of listeners between phases on the same
+  settled page and would otherwise measure phase rather than growth.
 - After two full route cycles the script compares heap and counters on the same
   route. The hidden-tab check overrides `document.hidden` and dispatches
   `visibilitychange`, because headless Chromium keeps every page visible.
