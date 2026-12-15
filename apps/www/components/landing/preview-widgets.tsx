@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   ChevronDownIcon,
   ChevronRightIcon,
@@ -115,13 +115,35 @@ const LATENCY_BARS = [
   175, 380, 160, 120, 460,
 ]
 
-function clockLabel(offsetMinutes: number): string {
-  const date = new Date(Date.now() - offsetMinutes * 60_000)
+function clockLabel(offsetMinutes: number, now: number | null): string {
+  if (now === null) return '--:--:--'
+  const date = new Date(now - offsetMinutes * 60_000)
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
 }
 
+function subscribeNever(): () => void {
+  return () => undefined
+}
+
+// The labels are relative to now, so read the clock in the client snapshot
+// (stable within a second) and render placeholders on the server; reading
+// it during SSR would mismatch the hydrated client by a second or more.
+function getLatencyLabelsSnapshot(): string {
+  const now = Date.now()
+  return [clockLabel(11, now), clockLabel(5.5, now), clockLabel(0, now)].join('|')
+}
+
+function getServerLatencyLabelsSnapshot(): string {
+  return '--:--:-- |--:--:-- |--:--:--'
+}
+
 export function LatencyCard(): React.ReactElement {
+  const labels = useSyncExternalStore(
+    subscribeNever,
+    getLatencyLabelsSnapshot,
+    getServerLatencyLabelsSnapshot,
+  ).split('|')
   const max = 3000
   return (
     <section className="sn-mock-card" aria-label="Recent request latency">
@@ -165,9 +187,9 @@ export function LatencyCard(): React.ReactElement {
         ))}
       </div>
       <div className="sn-mock__latency-times" aria-hidden="true">
-        <span>{clockLabel(11)}</span>
-        <span>{clockLabel(5.5)}</span>
-        <span>{clockLabel(0)}</span>
+        <span>{labels[0]}</span>
+        <span>{labels[1]}</span>
+        <span>{labels[2]}</span>
       </div>
     </section>
   )
