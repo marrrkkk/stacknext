@@ -30,10 +30,11 @@ export const landingFrameClass =
 export const landingSectionClass =
   'scroll-mt-5 border-t border-[var(--landing-line)] px-11 py-[60px] max-[850px]:px-7 max-[850px]:py-[45px] max-[760px]:py-10'
 
-/** Shared nav pill design (theme toggle, GitHub, Install): the GitHub pill
- * from light mode, colour-swapped in dark. See DESIGN.md. */
+/** Shared nav pill design (theme toggle, GitHub, Install): sized and
+ * shadowed like the Copy setup prompt button in setup-prompt.tsx, using
+ * the ink/paper tokens so both themes share identical geometry. */
 export const navPillClass =
-  'inline-flex h-10 items-center justify-center gap-2 rounded-[10px] border border-[#171717] bg-[#252525] px-2.5 font-medium whitespace-nowrap text-[#fafafa] shadow-[inset_0_1px_0_rgba(255,255,255,0.13),0_1px_2px_rgba(23,23,23,0.15)] hover:bg-[#303030] active:bg-[#171717] active:shadow-[inset_0_1px_2px_rgba(0,0,0,0.33)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--landing-accent)] dark:border-[#dcdcdc] dark:bg-[#f3f3f3] dark:text-[#171717] dark:hover:bg-[#eaeaea] dark:active:bg-[#eaeaea] max-[540px]:h-[30px] max-[540px]:min-w-[30px] max-[540px]:rounded-[7px]'
+  'inline-flex h-[42px] items-center justify-center gap-2 rounded-[12px] border border-[var(--landing-ink)] bg-[var(--landing-ink)] px-[14px] font-sans text-[13px] leading-none font-semibold whitespace-nowrap text-[var(--landing-paper)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_3px_rgba(23,33,58,0.12),0_5px_10px_rgba(23,33,58,0.07)] hover:bg-[color-mix(in_srgb,var(--landing-ink)_88%,var(--landing-paper))] active:bg-[color-mix(in_srgb,var(--landing-ink)_88%,var(--landing-paper))] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--landing-accent)] max-[540px]:h-[32px] max-[540px]:rounded-[9px] max-[540px]:px-[11px] max-[540px]:text-[12px]'
 
 export const contentProseClass =
   '[&>section+section]:mt-8 ' +
