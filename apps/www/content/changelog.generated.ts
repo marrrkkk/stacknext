@@ -48,6 +48,37 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES = [
   {
+    "id": "v0-19-1",
+    "version": "0.19.1",
+    "date": "2026-12-15",
+    "dateLabel": "December 15, 2026",
+    "intro": [],
+    "groups": [
+      {
+        "title": "Changed",
+        "items": [
+          [
+            {
+              "type": "text",
+              "value": "The website header buttons (theme toggle, GitHub Star and Install) now use the same size, radius, shadow and 13px semibold Inter type as the Copy setup prompt button, with identical geometry in light and dark mode."
+            }
+          ]
+        ]
+      },
+      {
+        "title": "Fixed",
+        "items": [
+          [
+            {
+              "type": "text",
+              "value": "The website no longer logs a React script-tag warning for the theme bootstrap or a hydration mismatch for the dashboard preview latency clock."
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  {
     "id": "v0-19-0",
     "version": "0.19.0",
     "date": "2026-12-10",

@@ -14,6 +14,8 @@ All notable changes to StackNext are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.19.1] - 2026-12-15
+
 ### Changed
 
 - The website header buttons (theme toggle, GitHub Star and Install) now use the same size, radius, shadow and 13px semibold Inter type as the Copy setup prompt button, with identical geometry in light and dark mode.
