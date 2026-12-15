@@ -29,31 +29,31 @@ export function SiteHeader(): React.ReactElement {
       >
         <ThemeToggle />
         <a
-          className={`${navPillClass} max-[540px]:justify-center max-[540px]:gap-[3px] max-[540px]:px-[5px]`}
+          className={navPillClass}
           href={LINKS.github}
           target="_blank"
           rel="noreferrer"
           aria-label="Star StackNext on GitHub"
         >
-          <span
-            className="relative grid h-[30px] w-7 place-items-center max-[540px]:size-[18px] [&>*]:[grid-area:1/1]"
+          <GitHubIcon
+            width={17}
+            height={17}
+            className="flex-none max-[540px]:size-[15px]"
             aria-hidden="true"
-          >
-            <GitHubIcon width={20} height={20} className="max-[540px]:size-[14px]" />
-          </span>
-          <span className="pr-1 max-[540px]:pr-[3px] max-[540px]:text-[12px]">Star</span>
+          />
+          Star
         </a>
         <a
-          className={`${navPillClass} tracking-[-0.15px] max-[760px]:text-[12px] max-[540px]:gap-1`}
+          className={navPillClass}
           href={LINKS.installation}
           target="_blank"
           rel="noreferrer"
         >
           Install
           <ArrowDown
-            width={15}
-            height={15}
-            className="max-[540px]:size-[13px] max-[360px]:hidden"
+            width={14}
+            height={14}
+            className="flex-none max-[540px]:size-[12px] max-[360px]:hidden"
             aria-hidden
           />
         </a>

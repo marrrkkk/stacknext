@@ -64,12 +64,13 @@ All fonts are local (no remote fonts, per [AGENTS.md](AGENTS.md)):
 ## Components
 
 - **Nav pills** (theme toggle, GitHub Star, Install): one shared design
-  sized like gofunc's nav buttons — 40px tall, 10px radius, weight 500,
-  inset top highlight plus 1px drop shadow. Light mode: dark pills
-  (`#252525` fill, `#171717` border, `#fafafa` text). Dark mode: the same
-  pills in light (`#f3f3f3` fill, `#dcdcdc` border, `#171717` text).
-  Hover/active darken or lighten one step; active presses in with an
-  inner shadow. Under 540px they shrink to 30px tall, 7px radius.
+  sized like the Copy setup prompt button — 42px tall, 12px radius,
+  14px inline padding, Inter 13px semibold with tight leading, inset
+  top highlight plus the layered drop shadow. Fill, border and text use
+  the ink/paper tokens (`--landing-ink` fill and border, `--landing-paper`
+  text), so they are dark pills in light mode and light pills in dark
+  mode with identical geometry. Hover/active mix the ink 88% toward the
+  paper. Under 540px they shrink to 32px tall, 9px radius, 12px text.
 - **Primary buttons** outside the nav keep the ported gofunc layered
   shadow, with gofunc's dark shadow colours in dark mode.
 - **Segmented tabs** (install manager, MCP client): secondary-surface

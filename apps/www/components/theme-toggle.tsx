@@ -58,16 +58,16 @@ export function ThemeToggle(): React.ReactElement {
 
   return (
     <button
-      className={`${navPillClass} cursor-pointer gap-[7px] font-sans text-[13px] leading-none max-[540px]:gap-[3px] max-[540px]:px-[7px]`}
+      className={`${navPillClass} cursor-pointer`}
       type="button"
       onClick={toggle}
       aria-label={label}
       title={label}
     >
       {mode === 'dark' ? (
-        <SunIcon width={18} height={18} className="max-[540px]:size-[14px]" />
+        <SunIcon width={16} height={16} className="flex-none max-[540px]:size-[14px]" aria-hidden />
       ) : (
-        <MoonIcon width={18} height={18} className="max-[540px]:size-[14px]" />
+        <MoonIcon width={16} height={16} className="flex-none max-[540px]:size-[14px]" aria-hidden />
       )}
       <span className="max-[540px]:hidden">{mode === 'dark' ? 'Light' : 'Dark'}</span>
     </button>

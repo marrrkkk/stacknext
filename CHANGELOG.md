@@ -14,6 +14,14 @@ All notable changes to StackNext are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The website header buttons (theme toggle, GitHub Star and Install) now use the same size, radius, shadow and 13px semibold Inter type as the Copy setup prompt button, with identical geometry in light and dark mode.
+
+### Fixed
+
+- The website no longer logs a React script-tag warning for the theme bootstrap or a hydration mismatch for the dashboard preview latency clock.
+
 ## [0.19.0] - 2026-12-10
 
 ## [0.18.0] - 2026-12-10

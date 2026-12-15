@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
+import Script from 'next/script'
 
 const Inter = localFont({
   src: './assets/inter-latin-standard-normal.woff2',
@@ -76,11 +77,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }):
       suppressHydrationWarning
     >
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem('stacknext-site-theme');document.documentElement.dataset.theme=(t==='light'||t==='dark')?t:'dark'}catch(e){document.documentElement.dataset.theme='dark'}`,
-          }}
-        />
+        <Script id="theme-init" strategy="beforeInteractive">
+          {`try{var t=localStorage.getItem('stacknext-site-theme');document.documentElement.dataset.theme=(t==='light'||t==='dark')?t:'dark'}catch(e){document.documentElement.dataset.theme='dark'}`}
+        </Script>
       </head>
       <body>
         <JsonLd data={siteJsonLd()} />
